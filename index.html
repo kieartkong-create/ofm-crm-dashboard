@@ -179,6 +179,7 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
       3. ปิดทุกสาย: "มีอย่างอื่นต้องใช้เพิ่มไหมคะ" แล้วกดผลในระบบ · ไม่ติด โทรซ้ำภายใน 2 วันทำการ ไม่เกิน 3 ครั้ง แล้วส่ง LINE</div></details>
     </div>
     <div id="ts-msg" class="no-print" style="font-size:12px;color:#64748b;"></div>
+    <div class="no-print" style="font-size:12px;color:#475569;background:#f1f5f9;border-radius:6px;padding:6px 10px;margin:4px 0;">วิธีกดผล: <b>ไม่สนใจ</b> = ลูกค้าปฏิเสธ ไม่อยากให้โทร (ไม่ขึ้นอีก 14 วัน) · <b>ยังไม่ต้องใช้</b> = ยังมีของอยู่ (โทรใหม่ใน 30 วัน) · <b>ขอเช็กของก่อน</b> = ระบบเอากลับมาให้โทรถามใน 3 วันทำการ — เลือกในช่อง "ผลที่ได้" อย่างเดียวพอ ไม่ต้องกดปุ่มซ้ำ</div>
     <table id="ts-table" style="display:none;"><thead><tr>
       <th style="width:4%;">#</th><th style="width:70%;">ลูกค้า · ทำไมโทร · พูดว่า</th>
       <th class="no-print" style="width:26%;">ผล</th>
@@ -213,7 +214,9 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
   </div>
 
   <!-- Dynamic KPI row -->
+  <div id="dup-warn" style="display:none;background:#fef9c3;color:#854d0e;border:1px solid #eab308;border-radius:8px;padding:8px 14px;margin:0 0 10px;font-size:13px;font-weight:700;"></div>
   <div class="cr" id="period-kpi"></div>
+  <div id="dd-note" style="display:none;font-size:11px;color:#94a3b8;margin:-4px 0 8px;">ยังไม่ได้ตัดแถวซ้ำ (กราฟ/จำนวนบิลใช้ค่าเดิมจากชีท)</div>
 
   <!-- Segment Cards (clickable filter) -->
   <h2>🏷 Customer Segments <span style="font-size:11px;font-weight:400;color:#94a3b8;">คลิกเพื่อกรองตาราง</span></h2>
@@ -902,9 +905,10 @@ async function kpiDedupLoad(y, m) {
     }
     const day = new Map();   // y_m_k → {tot, dup}
     // นับซ้ำต่อวัน ต้องรวมแถวที่ key ต่างแต่ถูกแก้วันที่ให้ตรงวันเดียวกัน → ใช้ n ของแต่ละ key
-    rows.forEach(r=>{ const d=r.y+'_'+r.m+'_'+r.k; const o=day.get(d)||{tot:0,dup:0}; o.tot+=r.n; o.dup+=r.n-1; day.set(d,o); });
+    rows.forEach(r=>{ const d=r.y+'_'+r.m+'_'+r.k; if(!(r.n>0)) return; const o=day.get(d)||{tot:0,dup:0}; o.tot+=r.n; o.dup+=r.n-1; day.set(d,o); });
     const rev = new Map();   // y_m → Map(k → rev)
     rows.forEach(r=>{
+      if(!(r.n>0)) return;   // แถวที่ช่องยอดว่าง (count=0) ไม่มียอด และไม่ถูกนับในตัวนับซ้ำ
       const d=day.get(r.y+'_'+r.m+'_'+r.k), isDup = d.tot>=2 && d.dup/d.tot>=0.2;
       const kept = isDup ? Math.ceil(r.n/2) : r.n;
       const mk=r.y+'_'+r.m; if(!rev.has(mk)) rev.set(mk,new Map());
@@ -1438,6 +1442,71 @@ async function checkBadDates() {
   } catch (e) { console.warn('checkBadDates', e); }
 }
 
+
+// ── ตัดแถวซ้ำทั้งประวัติ (กราฟรายเดือน/รายวัน/YOY + จำนวนบิล) — กฎเดียวกับ kpiDedupLoad · ป้ายเตือนวันที่วางซ้ำ 60 วันล่าสุด ──
+async function ddAllLoad() {
+  const note = document.getElementById('dd-note');
+  try {
+    const now = new Date(), cY = now.getFullYear(), cM = now.getMonth()+1, cD = now.getDate();
+    const cols = 'O,M,K,G,Q,S,V,Y,AD,AE,AM,AN,H,I';
+    const bad = new Set(BAD_DATE_FIX.bills), fx = BAD_DATE_FIX.date;
+    const t = await gvizFetch(`select ${cols}, count(AN) where O is not null group by ${cols}`);
+    const rows = [];
+    for (const r of (t.rows||[])) {
+      const c = r.c.map(x=>x ? x.v : null);
+      const n = c[14] || 0; let yy=c[0], mm=c[1], kk=c[2];
+      if (bad.has(c[4])) { yy=fx.y; mm=fx.m; kk=fx.d; }
+      if (yy==null||mm==null||kk==null||mm>12||kk>31) continue;
+      if (yy>cY || (yy===cY && (mm>cM || (mm===cM && kk>cD)))) continue;
+      rows.push({y:yy, m:mm, k:kk, q:c[4], an:c[11]||0, n});
+    }
+    if (!rows.length) throw new Error('no rows');
+    const day = new Map();
+    rows.forEach(r=>{ const d=r.y+'_'+r.m+'_'+r.k; if(!(r.n>0)) return; const o=day.get(d)||{tot:0,dup:0,ex:0,y:r.y,m:r.m,k:r.k}; o.tot+=r.n; o.dup+=r.n-1; day.set(d,o); });
+    const mo = new Map(), dy = new Map();
+    rows.forEach(r=>{
+      if(!(r.n>0)) return;   // แถวที่ช่องยอดว่าง (count=0) ไม่มียอด และไม่ถูกนับในตัวนับซ้ำ
+      const d=day.get(r.y+'_'+r.m+'_'+r.k), isDup = d.tot>=2 && d.dup/d.tot>=0.2;
+      const kept = isDup ? Math.ceil(r.n/2) : r.n;
+      if (isDup) d.ex += (r.n-kept)*r.an;
+      const mk=r.y+'_'+r.m, dk=mk+'_'+r.k;
+      const M=mo.get(mk)||{yr:r.y,mo:r.m,rev:0,q:new Set()}; mo.set(mk,M);
+      const D=dy.get(dk)||{yr:r.y,mo:r.m,d:r.k,rev:0,q:new Set()}; dy.set(dk,D);
+      M.rev+=kept*r.an; D.rev+=kept*r.an;
+      if (kept>0 && r.an!==0 && r.q!=null) { M.q.add(r.q); D.q.add(r.q); }
+    });
+    // ใส่ค่าตัดซ้ำทับ MONTHLY_POS / DAILY_DATA (เฉพาะเดือน/วันที่มีอยู่แล้ว)
+    MONTHLY_POS.forEach(m=>{ const x=mo.get(m.yr+'_'+m.mo); if(x){ m.rev=Math.round(x.rev); m.inv=x.q.size; } });
+    DAILY_DATA.forEach(d=>{ const x=dy.get(d.yr+'_'+d.mo+'_'+d.d); if(x){ d.rev=Math.round(x.rev); d.inv=x.q.size; } });
+    if (note) note.style.display='none';
+    // ป้ายเตือน: วันที่ซ้ำ ≥20% ในช่วง 60 วันล่าสุด
+    const lim = Date.UTC(cY,cM-1,cD) - 60*86400000;
+    const dups = [...day.values()].filter(d=>d.tot>=2 && d.dup/d.tot>=0.2 && Date.UTC(d.y,d.m-1,d.k)>=lim && d.ex>0.5)
+      .sort((a,b)=>Date.UTC(a.y,a.m-1,a.k)-Date.UTC(b.y,b.m-1,b.k));
+    const w = document.getElementById('dup-warn');
+    if (w) {
+      if (!dups.length) { w.style.display='none'; w.innerHTML=''; }
+      else {
+        const lab = d=>`${d.k} ${THAI_MO[d.m-1]} ${(d.y+543)%100} (เกิน ฿${Math.round(d.ex).toLocaleString()})`;
+        w.innerHTML = `⚠️ พบข้อมูลวางซ้ำในชีท: ${dups.slice(0,5).map(lab).join(', ')}${dups.length>5?' …อีก '+(dups.length-5)+' วัน':''} — ตัวเลขบนหน้านี้ตัดซ้ำให้แล้ว แจ้งคนดูแลชีทให้ลบแถวซ้ำ`;
+        w.style.display='block';
+      }
+    }
+    // วาดใหม่
+    const first = MONTHLY_POS[0], last2 = MONTHLY_POS[MONTHLY_POS.length-1];
+    const hdr = document.getElementById('hdr-stat');
+    if (hdr && first && last2) hdr.innerHTML = `ข้อมูล POS: ${first.th} – ${last2.th} &nbsp;|&nbsp; ${MONTHLY_POS.reduce((s,d)=>s+d.inv,0).toLocaleString()} บิล &nbsp;|&nbsp; 900+ ลูกค้า`;
+    const dowHdr = document.getElementById('dow-hdr');
+    if (dowHdr && first && last2) dowHdr.textContent = `ยอดรวมทั้งช่วง POS (${first.th} – ${last2.th}) · ${MONTHLY_POS.reduce((s,d)=>s+d.inv,0).toLocaleString()} บิล`;
+    renderPeriodKPIs(); renderDailyChart();
+    chartsInited = false;
+    if (document.getElementById('tp-charts').style.display !== 'none') initCharts();
+  } catch (e) {
+    console.warn('ddAllLoad', e);
+    if (note) note.style.display='block';
+  }
+}
+
 async function loadData() {
   // Loading indicator
   document.getElementById('period-kpi').innerHTML =
@@ -1526,6 +1595,7 @@ async function loadData() {
 
     renderPeriodKPIs();
     checkBadDates();   // R2-A: เริ่มหลัง KPI ขึ้นแล้ว
+    ddAllLoad();       // ตัดแถวซ้ำกราฟ/จำนวนบิล + ป้ายเตือนวางซ้ำ (ไม่บล็อกการแสดงผลแรก)
     renderDailyChart();
     renderDOW();
 
@@ -2149,10 +2219,10 @@ const CS_TIER = {7:['📌','ปักหมุด'],1:['⏳','นัดโทร
 const CS_SCRIPT_ID = {2:'ส-1',3:'ส-2',4:'ส-4',5:'ส-3',6:'ส-5',7:'ส-4'};
 // ── ปักหมุด 9 ราย (เจ้าของสั่ง 20 พ.ย. 69) — ขึ้นต้นส่วนรายใหม่ ส. 21 – ส. 28 พ.ย. 69 (ใบรายใหม่จริง อ. 24 – ศ. 27) แล้วหมดอายุเอง (กลับกติกาเดิม) ──
 // ลำดับ = ลำดับในชุดคนรับ (แจง · กระแต · วัน วนเท่ากัน) ใช้เมื่อรายนั้นไม่อยู่ในกฎแบ่งคนเดิม · ไม่แสดงยอดเงิน/ราคา
-const CS_PIN_FROM = '2026-11-21', CS_PIN_TO = '2026-11-28';
-const CS_PIN_NAMES = ['บริษัท เอส วี ที ซัพพลายแอนด์เซอร์วิส จำกัด','วัดกลาง','ธาราเวชสหคลินิก','บริษัท ล้อพูนผลไรซ์มิลล์ จำกัด','บริษัท รวมใจเจริญทรัพย์ จำกัด','นาย สราวุธ อินสุข','บริษัท โรงสีกิจประเสริฐ จำกัด','บริษัท แต้น่ำไถ่ เฟอร์นิเจอร์ 2001 จำกัด','บริษัท นพปฏล จำกัด'];
+const CS_PIN_FROM = '2026-12-03', CS_PIN_TO = '2026-12-24';   // ธ.ค. 69: เอกชนที่ ธ.ค. 68 ซื้อ ≥฿5,000 แต่ ธ.ค. 69 ยังไม่มา (ราชการเข้าเกณฑ์ ② อัตโนมัติอยู่แล้ว)
+const CS_PIN_NAMES = ['บริษัท ธนสรร ไรซ์ จำกัด','บริษัท วิรัชทุ่งสงค้าข้าว จำกัด','บริษัท ข้าวอร่อย จำกัด','บริษัท วัชรธุรกิจเซ็นเตอร์ จำกัด','บริษัท เดอะริทซ์ กรุ๊ป เซอร์วิส จำกัด','บริษัท ปตท. จำกัด (มหาชน)','บริษัท โรงสีสวัสดิ์ไพบูลย์ จำกัด','บริษัท วราภรณ์ สมพงษ์ ฟู้ดส์ จำกัด'];
 const CS_PIN_RR = ['แจง','กระแต','วัน'];
-const CS_PIN_REASON = 'ปีก่อนซื้อ พ.ย. แต่ปีนี้ยังไม่มา';
+const CS_PIN_REASON = 'ปีก่อนซื้อ ธ.ค. แต่ปีนี้ยังไม่มา';
 // ★ ถ้อยคำสคริปต์ ส-1..ส-5 อยู่ที่ตัวแปรเดียวนี้ (ฉบับแก้ของฝ่ายขาย work/2026-11-13/sales_scripts.md · แก้ได้ที่นี่ที่เดียว)
 // ช่อง [ ] ที่ระบบเติมเอง: [ชื่อผู้โทร]=คนที่เลือกบนใบ · [หน่วยงาน] · [หมวด/สินค้า] · [จำนวน] · [หมวดที่ซื้อคู่กัน] · [หมวด]  |  ช่องที่ผู้โทรเติมเอง ([ชื่อ] [วัน]) แสดงเป็น ____
 // l = ประโยคที่พูด (ประโยคที่ขึ้นต้น "?" = พูดเฉพาะเมื่อมีข้อมูล เช่น ส-3 ข้อ 3 ต้องมีหมวดคู่กัน, ส-5 ข้อ 3 พูดเมื่อลูกค้าพูดเรื่องราคา) · f = ประโยคสำรอง
@@ -2276,7 +2346,8 @@ function csEngine(main, paper, log, nowDate, tries){
     const lastAll = occ[occ.length-1], dslAll = T-lastAll;
     const monthOf = d => { const x=csDnDate(d); return [x.getUTCFullYear(), x.getUTCMonth()+1]; };
     const boughtThisMonth = occ.some(d=>{ const [y,m]=monthOf(d); return y===curY && m===curM; });
-    const res = {name:g, lastAll, dslAll, boughtThisMonth, occN:occ.length, tiers:{}};
+    const gapsAll = []; for(let i=1;i<occ.length;i++) gapsAll.push(occ[i]-occ[i-1]);
+    const res = {name:g, lastAll, dslAll, boughtThisMonth, occN:occ.length, gapAll:(occ.length>=3?Math.round(csMed(gapsAll)):null), tiers:{}};
     // ② ราชการ: เดือนเดียวกันปีก่อนซื้อ · ปีนี้ยังไม่ซื้อ
     if(csIsGov(g) && !boughtThisMonth){
       const ly = c.mon[(curY-1)+'-'+curM]||0;
@@ -2356,7 +2427,10 @@ const csExcluded = n => isControl(n) || isWaitQueue(n) || isHeld(n);   // ต้
 function csCompose(E, who, log, isNewDay){
   const T = E.T, items = [], used = new Set();
   const meta = n => (log||{})[n];
-  const blocked = n => { const m=meta(n); return !!(m && (m.status==='ok'||m.status==='no') && m.t && T-csTsDn(m.t)<=14); };   // คุยแล้ว/ไม่สนใจใน 14 วัน
+  const oc = csLS.get('ofm_cs_outcome',{});   // ผลที่เลือกบนเครื่องนี้ (บันทึกการโทรกลางยังไม่ส่งผลกลับมา)
+  const blocked = n => { const m=meta(n); if(!(m && (m.status==='ok'||m.status==='no') && m.t)) return false;
+    const x=oc[n], notNeed = !!(x && x.v==='ยังไม่ต้องใช้' && Math.abs(new Date(m.t).getTime()-x.t)<6*3600e3);
+    return T-csTsDn(m.t) <= (notNeed?30:14); };   // คุยแล้ว/ไม่สนใจใน 14 วัน · ยังไม่ต้องใช้ 30 วัน
   const pressedSince = (n,dn) => { const m=meta(n); return !!(m && m.t && csTsDn(m.t)>=dn); };
   const stale = (n,dn) => { const r=E.cands.get(n); return !!(r && r.lastAll>=dn); };       // ซื้อแล้วหลังวันที่ขึ้นใบ
   const readSheets = w => { const out=[]; for(let back=1; back<=14; back++){ const st=csLS.get('ofm_cs_sheet|'+csYmd(T-back)+'|'+w,null); if(st) out.push({dn:T-back, st}); } return out; };
@@ -2371,6 +2445,13 @@ function csCompose(E, who, log, isNewDay){
   const otherCarry = new Set();
   CS_TEAM.filter(w=>w!==who).forEach(w=>readSheets(w).forEach(({dn,st})=>st.items.forEach(it=>{ if(!pressedSince(it.n,dn) && !stale(it.n,dn)) otherCarry.add(it.n); })));
   carry.forEach(x=>{ if(items.length<Math.min(CS_QUOTA,CS_MAX_CARRY)){ items.push({name:x.name, tier:1, carry:true, from:x.from}); used.add(x.name); } });
+  // นัดเช็กของ: ลูกค้าขอเช็กสต็อกก่อน ≥3 วันทำการ (≤14 วัน) · ยังไม่กดผลใหม่ · ยังไม่ซื้อหลังวันนั้น · เฉพาะคนที่บันทึกไว้
+  Object.keys(oc).forEach(n=>{ const x=oc[n]; if(!x || x.v!=='ขอเช็กของก่อน' || !x.t || (x.w && x.w!==who)) return;
+    const od=csTsDn(x.t); if(T-od>14 || csWorkdaysAfter(od,T)<3) return;
+    const m=meta(n); if(m && m.t && new Date(m.t).getTime()>x.t+3600e3) return;
+    const r=E.cands.get(n); if(r && r.lastAll>=od) return;
+    if(csExcluded(n) || used.has(n) || items.length>=Math.min(CS_QUOTA,CS_MAX_CARRY)) return;
+    items.push({name:n, tier:1, follow:od}); used.add(n); });
   E.retries.filter(r=>csOwner(r.name,1,r.who)===who && !csExcluded(r.name) && !blocked(r.name) && !used.has(r.name) && !otherCarry.has(r.name))
     .sort((a,b)=>b.wd-a.wd).forEach(r=>{ if(items.length<Math.min(CS_QUOTA,CS_MAX_CARRY)){ items.push({name:r.name, tier:1, retry:r}); used.add(r.name); } });
   if(isNewDay){
@@ -2470,6 +2551,7 @@ function csReason(item, lr){
   if(item.tier===1){
     const bits = [];
     if(item.retry){ const x=item.retry; bits.push(`⏳ โทรซ้ำ: ไม่รับสาย ${csFmt(x.td)}${x.who?` (${escHTML(x.who)})`:''} · ผ่าน ${x.wd} วันทำการ · โทรแล้ว ${x.k}/3 ครั้งใน 14 วัน`); }
+    if(item.follow) bits.push(`📦 นัดเช็กของ: ลูกค้าขอเช็กสต็อกก่อน (${csFmt(item.follow)}) — โทรถามผล`);
     if(item.carry) bits.push(`⏳ ค้างจากใบ ${csFmt(item.from)}: ยังไม่ได้กดผลเลย`);
     return bits.join('<br>') + (main?'<br><span style="color:#64748b;">'+escHTML(main)+'</span>':'');
   }
@@ -2484,16 +2566,17 @@ function csRecoHTML(item, lr){
   if(t===3||t===5) return '✅ '+(base||'ของเดิมที่เคยสั่ง')+(r&&r.partner?`<br>➕ แนะนำเพิ่ม: <b>${escHTML(r.partner.lbl)}</b> (ร้านขายคู่กันบ่อย · รายนี้ยังไม่เคยซื้อ)`:'');
   return '—';
 }
-const CS_OUTCOMES = ['ได้ออเดอร์','นัดวันสั่ง','ซื้อที่อื่น','ราคาแพง','ยังไม่ต้องใช้'];
+const CS_OUTCOMES = ['ได้ออเดอร์','นัดวันสั่ง','ขอเช็กของก่อน','ซื้อที่อื่น','ราคาแพง','ยังไม่ต้องใช้'];
+const CS_OUTCOME_LBL = {'ขอเช็กของก่อน':'ขอเช็กของก่อน (ระบบเอากลับมาใน 3 วันทำการ)','ยังไม่ต้องใช้':'ยังไม่ต้องใช้ (ยังมีของ · โทรใหม่ใน 30 วัน)'};
 function csOutcomeSel(name){
   const cur = (csLS.get('ofm_cs_outcome',{})[name]||{}).v||'';
-  return `<select onchange="csSetOutcome(this)" data-name="${escHTML(name)}"><option value="">— ผลที่ได้ —</option>${CS_OUTCOMES.map(o=>`<option ${o===cur?'selected':''}>${o}</option>`).join('')}</select>`;
+  return `<select onchange="csSetOutcome(this)" data-name="${escHTML(name)}"><option value="">— ผลที่ได้ —</option>${CS_OUTCOMES.map(o=>`<option value="${o}" ${o===cur?'selected':''}>${CS_OUTCOME_LBL[o]||o}</option>`).join('')}</select>`;
 }
 function csSetOutcome(sel){
   const name = sel.dataset.name, o = csLS.get('ofm_cs_outcome',{});
   if(!sel.value){ delete o[name]; csLS.set('ofm_cs_outcome',o); return; }
   if(!CALL_WHO){ alert('กรุณาเลือกก่อนว่า "ฉันคือใคร" (ปุ่มด้านบนของส่วนนี้)'); sel.value=(o[name]||{}).v||''; return; }
-  o[name]={v:sel.value,t:Date.now()}; csLS.set('ofm_cs_outcome',o);
+  o[name]={v:sel.value,t:Date.now(),w:CALL_WHO}; csLS.set('ofm_cs_outcome',o);
   // 27 พ.ย.: เลือกผลที่ได้ = บันทึกทันที (ได้คุยแล้ว + ผลนั้น) ไม่ต้องกดปุ่ม "คุยแล้ว" อีก · ถ้าวันนี้กด "ไม่สนใจ" ไว้แล้ว คงสถานะนั้นไว้ แล้วแนบผลไปด้วย
   const m = CALL_META[name], keepNo = !!(m && m.status==='no' && m.t && new Date(m.t).toDateString()===new Date().toDateString());
   callApply(name, keepNo ? 'no' : 'ok', true);
@@ -2563,14 +2646,14 @@ async function renderTodaySheet(){
   const now = CS.now, dow = now.getDay(), T = CS.T;
   const isNewDay = (dow>=2 && dow<=5 && csIsWorkday(T)) || csYmd(T)===CS_FIRST_DAY;   // อ.–ศ. = ใบใหม่ · ส. 14 พ.ย. 69 = วันเปิดใช้วันแรก ออกใบเต็ม (เจ้าของสั่ง)
   const key = 'ofm_cs_sheet|'+csYmd(T)+'|'+who;
-  const CS_SHEET_VER = '2026-11-27b';   // เปลี่ยนเลขนี้เมื่อกติกาแบ่งใบเปลี่ยน → ใบที่ตรึงไว้ด้วยกติกาเก่าจะคำนวณใหม่
+  const CS_SHEET_VER = '2026-12-03';   // เปลี่ยนเลขนี้เมื่อกติกาแบ่งใบเปลี่ยน → ใบที่ตรึงไว้ด้วยกติกาเก่าจะคำนวณใหม่
   const frozen0 = csLS.get(key,null);
   const frozen = (frozen0 && frozen0.v===CS_SHEET_VER) ? frozen0 : null;
   let items;
-  if(frozen) items = frozen.items.map(it=>({name:it.n, tier:it.t, carry:it.c, from:it.f, retry:it.r}));
+  if(frozen) items = frozen.items.map(it=>({name:it.n, tier:it.t, carry:it.c, from:it.f, retry:it.r, follow:it.fo}));
   else{
     items = csCompose(CS, who, CS.log||{}, isNewDay);
-    if(CS_STATE.usedLog) csLS.set(key, {v:CS_SHEET_VER, items: items.map(it=>({n:it.name,t:it.tier,c:it.carry,f:it.from,r:it.retry}))});   // ตรึงใบวันนี้ (เฉพาะตอนมีบันทึกการโทรครบ)
+    if(CS_STATE.usedLog) csLS.set(key, {v:CS_SHEET_VER, items: items.map(it=>({n:it.name,t:it.tier,c:it.carry,f:it.from,r:it.retry,fo:it.follow}))});   // ตรึงใบวันนี้ (เฉพาะตอนมีบันทึกการโทรครบ)
   }
   items = items.filter(it=>!csExcluded(it.name) && (CS.cands.has(it.name) || it.tier===1 || it.tier===7));   // กรองซ้ำหลังตรึง: ใบที่ตรึงไว้ก่อนรายนั้นถูกเก็บไว้/ควบคุม ต้องหลุดออกด้วย
   const nCarry = items.filter(i=>i.tier===1).length;
@@ -2599,6 +2682,7 @@ const CS_DOW_TH = ['อาทิตย์','จันทร์','อังคา
 function csReasonShort(item){
   if(item.tier===7) return CS_PIN_REASON;
   if(item.tier===1){
+    if(item.follow) return 'ลูกค้าขอเช็กของเมื่อ '+csFmt(item.follow)+' — โทรถามผลเช็กสต็อก';
     if(item.retry) return 'ไม่รับสายเมื่อวัน'+CS_DOW_TH[csDnDate(item.retry.td).getUTCDay()]+' โทรซ้ำอีกครั้ง';
     if(item.carry) return 'ค้างจากใบวันที่ '+csFmt(item.from)+' ยังไม่ได้กดผล';
   }
@@ -2610,6 +2694,25 @@ function csReasonShort(item){
   if(t===6) return 'นานกว่ารอบซื้อปกติมาก';
   return 'ยังไม่ซื้อเดือนนี้';
 }
+// รอบซื้อ + ชวนเช็กสต็อก (ประชุม 28 พ.ย.: โทรแบบช่วยลูกค้าดูของ ไม่ใช่โทรขาย) — ราชการไม่ชวน (กติกา ②: ไม่เสนอสินค้าในสาย)
+function csCycleLine(it){
+  const r = CS.cands.get(it.name); if(!r) return '';
+  const t = it.tier===1 ? r.tier : it.tier;
+  let s = 'ซื้อล่าสุด '+r.dslAll+' วันก่อน' + (r.gapAll ? ' · ปกติซื้อทุก ~'+r.gapAll+' วัน' : '');
+  const top = it.lr && it.lr.rows[0];
+  if(t!==2 && csIsGov(it.name)===false && top) s += ' · ชวนเช็กสต็อก: '+top.v;
+  return s;
+}
+function csStockScript(it){
+  const r = CS.cands.get(it.name), t = it.tier===1 ? (r?r.tier:0) : it.tier;
+  if(!r || t===2 || csIsGov(it.name)) return '';
+  const top = it.lr && it.lr.rows[0], thing = escHTML(top ? top.v : 'ของที่ใช้ประจำ');
+  const due = r.gapAll && r.dslAll >= r.gapAll*0.8;
+  let s = `"พี่ลองเช็กสต็อก ${thing} ดูไหมคะ`+(due?` ปกติพี่สั่งราวทุก ${r.gapAll} วัน ตอนนี้ผ่านมา ${r.dslAll} วันแล้ว`:'')+` ช่วงนี้คนสั่งเยอะ หนูกลัวของขาด ถ้าใกล้หมดเดี๋ยวหนูเก็บไว้ให้ก่อนค่ะ"`;
+  if(top && top.qty>=5 && (t===3||t===5)) s += `<br>💡 ถ้าลูกค้าสั่งทีละ ${csQty(top.qty)} บ่อย ๆ ลองชวนสั่งทีเดียวพอใช้ 2–3 เดือน จะได้ไม่ต้องสั่งบ่อย (ไม่ต้องสัญญาเรื่องราคา)`;
+  s += '<br>ถ้าลูกค้าบอก "ขอเช็กก่อน" → เลือกผล <b>ขอเช็กของก่อน</b> ระบบจะเอากลับมาให้โทรถามใน 3 วันทำการ';
+  return s;
+}
 function renderRows(items, linesMap){
   const tbl = document.getElementById('ts-table'), body = document.getElementById('ts-body');
   tbl.style.display = items.length ? '' : 'none';
@@ -2620,18 +2723,20 @@ function renderRows(items, linesMap){
     const say = csSayLine(it);
     return `<tr data-name="${escHTML(it.name)}">
       <td style="font-weight:700;">${i+1}</td>
-      <td><div class="cs-name" style="font-size:15px;">${escHTML(it.name)} <span class="ts-chip ts-t${it.tier}">${CS_TIER_SHORT[it.tier]}</span></div>
+      <td><div class="cs-name" style="font-size:15px;">${escHTML(it.name)} <span class="ts-chip ts-t${it.tier}">${it.follow?'นัดเช็กของ':CS_TIER_SHORT[it.tier]}</span></div>
           <div style="font-size:12px;color:#334155;margin-top:2px;">${escHTML(csReasonShort(it))}</div>
+          ${csCycleLine(it)?`<div style="font-size:12px;color:#7c3aed;margin-top:2px;">🗓 ${escHTML(csCycleLine(it))}</div>`:''}
           <div style="font-size:12px;color:#0f766e;margin-top:2px;">พูด: ${escHTML(say)}</div>
           <details class="no-print" style="margin-top:4px;"><summary>ดูเพิ่ม</summary>
             <div class="ts-full"><b>เหตุผลเต็ม:</b> ${csReason(it, it.lr)}${linesMap?'':' <span style="color:#94a3b8;">(กำลังโหลดรายการสินค้า…)</span>'}</div>
             <div class="ts-full"><b>${it.script}</b> <span style="color:#475569;">${escHTML(sc.goal)}</span><br>${full}</div>
             <div class="ts-full"><b>สินค้าแนะนำ:</b> ${csRecoHTML(it, it.lr)}</div>
+            ${csStockScript(it)?`<div class="ts-full"><b>📦 ชวนเช็กสต็อก (บริการ ไม่ใช่ขาย):</b><br>${csStockScript(it)}</div>`:''}
             ${canCopy?`<button class="ts-btn" onclick="csCopy(${i},this)">📋 คัดลอกรายการ</button>`:''}
           </details></td>
       <td class="no-print">${csOutcomeSel(it.name)}
           <div class="call-slot" data-name="${escHTML(it.name)}"></div></td>
-      <td class="print-only"><span class="ts-box"></span>ได้คุย<br><span class="ts-box"></span>ไม่รับสาย<br><span class="ts-box"></span>ไม่สนใจ</td>
+      <td class="print-only"><span class="ts-box"></span>ได้คุย<br><span class="ts-box"></span>ไม่รับสาย<br><span class="ts-box"></span>ไม่สนใจ<br><span class="ts-box"></span>ขอเช็กของก่อน<br><span class="ts-box"></span>ยังไม่ต้องใช้</td>
     </tr>`; }).join('');
   renderCallBtns();
 }
