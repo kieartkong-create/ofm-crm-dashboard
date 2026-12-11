@@ -86,7 +86,7 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
 #todaysheet td{padding:8px;border-bottom:1px solid #e5e9f0;vertical-align:top;font-size:12px;}
 #todaysheet .ts-chip{display:inline-block;font-size:10px;font-weight:700;border-radius:10px;padding:1px 8px;margin-right:4px;background:#e2e8f0;color:#334155;}
 #todaysheet .ts-t1{background:#fee2e2;color:#b91c1c;} #todaysheet .ts-t2{background:#e0e7ff;color:#3730a3;} #todaysheet .ts-t3{background:#fef3c7;color:#92400e;}
-#todaysheet .ts-t4{background:#e2e8f0;color:#475569;} #todaysheet .ts-t5{background:#dcfce7;color:#166534;} #todaysheet .ts-t6{background:#fce7f3;color:#9d174d;} #todaysheet .ts-t7{background:#ede9fe;color:#5b21b6;} #todaysheet .ts-t8{background:#fef3c7;color:#92400e;}
+#todaysheet .ts-t4{background:#e2e8f0;color:#475569;} #todaysheet .ts-t5{background:#dcfce7;color:#166534;} #todaysheet .ts-t6{background:#fce7f3;color:#9d174d;} #todaysheet .ts-t7{background:#ede9fe;color:#5b21b6;} #todaysheet .ts-t8{background:#fef3c7;color:#92400e;} #todaysheet .ts-t9{background:#d1fae5;color:#065f46;}
 #todaysheet details summary{cursor:pointer;color:#0f766e;font-size:11px;}
 #todaysheet .ts-full{font-size:12px;color:#0f172a;background:#f8fafc;border-radius:6px;padding:6px 8px;margin-top:4px;line-height:1.55;}
 #todaysheet .ts-btn{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:7px;font-size:11px;padding:3px 9px;cursor:pointer;font-family:inherit;margin-top:4px;}
@@ -2358,6 +2358,18 @@ CALL_SCRIPTS['ส-7'] = {goal:'รายใหญ่ราชการ · เป
     'สวัสดีค่ะ [ชื่อผู้โทร] จาก OfficeMate สระบุรีนะคะ',
     'ขอถามรอบงบประมาณของทางหน่วยงานหน่อยค่ะ รอบนี้มีแผนจัดซื้อวัสดุสำนักงานหรือหมึกไหมคะ ถ้ามีรายการ ส่งมาทำใบเสนอราคาได้เลยค่ะ',
     'ถ้าสะดวก ส่งรายการทาง LINE ได้เลยค่ะ'], f:CALL_SCRIPTS['ส-4'].f};
+CALL_SCRIPTS['ส-8'] = {goal:'ลูกค้าประจำ (ดูแล) · เป้า: ขอบคุณ + ฟังว่าบริการ/การส่งของโอเคไหม + รู้ว่ามีของที่ไปซื้อที่อื่นไหม · ไม่พูดยอดลด/ราคา/ส่วนลด', l:[
+    'สวัสดีค่ะ [ชื่อผู้โทร] จาก OfficeMate สระบุรีนะคะ',
+    'ขอบคุณที่ใช้บริการกับทางร้านสม่ำเสมอนะคะ',
+    'อยากถามหน่อยค่ะ บริการและการส่งของที่ผ่านมาโอเคไหมคะ มีอะไรอยากให้ทางร้านปรับไหมคะ',
+    'ช่วงนี้มีของอะไรที่ต้องไปหาซื้อที่อื่นอยู่ไหมคะ ถ้ามีบอกได้เลยค่ะ ทางร้านหาให้ได้',
+    'ถ้าสะดวก ส่งรายการทาง LINE ได้เลยค่ะ'], f:CALL_SCRIPTS['ส-4'].f};
+CALL_SCRIPTS['ส-9'] = {goal:'ลูกค้าประจำราชการ (ดูแล) · เป้า: ขอบคุณ + ฟังว่าบริการ/การส่งของโอเคไหม + รู้ว่ามีของที่หาซื้อที่อื่นไหม · ไม่พูดยอดลด/ราคา/ส่วนลด', l:[
+    'สวัสดีค่ะ [ชื่อผู้โทร] จาก OfficeMate สระบุรีนะคะ',
+    'ขอบคุณที่ใช้บริการกับทางร้านสม่ำเสมอนะคะ',
+    'อยากถามหน่อยค่ะ บริการและการส่งของที่ผ่านมาโอเคไหมคะ มีอะไรอยากให้ทางร้านปรับไหมคะ',
+    'ช่วงนี้ทางหน่วยงานมีรายการที่ต้องหาซื้อที่อื่นอยู่ไหมคะ ถ้ามีรายการ แจ้งมาได้เลยค่ะ ทางร้านหาให้ได้',
+    'ถ้าสะดวก ส่งรายการทาง LINE ได้เลยค่ะ'], f:CALL_SCRIPTS['ส-4'].f};
 const CALL_SCRIPT_DISCOUNT = 'ถ้าลูกค้าขอส่วนลด: "ขออนุญาตเรียนปรึกษาแล้วโทรกลับนะคะ" (ห้ามบอกตัวเลข ห้ามรับปาก)';
 const CS_CATNAME = {'กระดาษ':'กระดาษ','หมึก-IT':'หมึก/IT','ของใช้ HYGIENE&FMCG':'ของใช้สุขอนามัย','ของใช้สำนักงาน':'ของใช้สำนักงาน'};
 const CS_PAIRLBL = {'PAPERCOPY':'กระดาษถ่ายเอกสาร','IT':'หมึก/IT','OFFICE SUPPLIES':'ของใช้สำนักงาน','WRITING INSTRUMENTS':'เครื่องเขียน','BUSINESS MACHINE':'เครื่องใช้สำนักงาน',
@@ -2505,7 +2517,8 @@ function csEngine(main, paper, log, nowDate, tries){
     retries.push({name, who:c0.who, td, wd, k});
   });
   const big = csBigRank(cust, curY, curM);
-  return {T, cands, hold, retries, week, curY, curM, big};
+  const care = csCareRank(cust, curY, curM, big);
+  return {T, cands, hold, retries, week, curY, curM, big, care};
 }
 
 // ══ ⭐ รายใหญ่โทรประจำ (เจ้าของสั่ง 11 ธ.ค. 69 · เริ่มใบ อ. 15 ธ.ค.) ═══════════════════════════════════════════════
@@ -2566,6 +2579,59 @@ function csBigReason(item){
   if(r) s += ' · ซื้อล่าสุด '+csFmt(r.lastAll)+' ('+r.dslAll+' วันที่แล้ว)'+(r.topCat?' · หมวดหลัก '+(CS_CATNAME[r.topCat]||r.topCat):'');
   return s;
 }
+// ══ 💚 ลูกค้าประจำ (ดูแล) (เจ้าของสั่ง 11 ธ.ค. 69 · เริ่ม จ. 14 ธ.ค.) ═══════════════════════════════════════════════
+// ซื้อ ≥4 ใน 6 เดือนเต็มล่าสุดก่อนเดือนนี้ + เฉลี่ย ≥฿1,000/เดือน (AN รวม Return · รวมชื่อสะกดต่างด้วย GR_ALIAS) · ไม่นับ 18 รายใหญ่ · ตัด CS_BIG_OUT/RETRY_INTERNAL
+// วัน 1 ราย + กระแต 1 ราย ต่อวัน จ.–ศ. (แจงไม่ได้) เพิ่มจาก quota · รายละ 1 ครั้ง/เดือน · เจ้าของ = เรียงแฮชชื่อแล้วสลับวัน/กระแต (จำนวนเท่ากัน · รายเดิมมักได้คนเดิม) · เรียงยอดเฉลี่ยสูงก่อน · ล็อกทั้งเดือน
+// ไม่รับสาย → ขึ้นอีกครั้งเดียววันทำการถัดไป (ไม่เกิน +1/คน/วัน) แล้วปล่อย · ไม่ใช้กฎ blocked/ซื้อเดือนนี้/กลุ่มทดลอง/เก็บไว้ไม่โทร/สุ่ม 20%
+const CS_CARE_FROM = '2026-12-14', CS_CARE_MINBUY = 4, CS_CARE_MINAVG = 1000, CS_CARE_TEAM = ['วัน','กระแต'];
+function csCareRank(cust, curY, curM, big){
+  const bigSet = new Set((big||[]).map(b=>b.name)), mg = new Map();
+  cust.forEach(c=>{
+    let g = String(c.g||'').trim(); g = (typeof GR_ALIAS!=='undefined' && GR_ALIAS[g]) || g;
+    if(!g || bigSet.has(g) || CS_BIG_OUT.some(x=>g.includes(x)) || RETRY_INTERNAL.some(x=>g.includes(x))) return;
+    let o = mg.get(g); if(!o){ o={name:g, sum:0, n:0, mons:{}}; mg.set(g,o); }
+    for(let i=1;i<=6;i++){ let y=curY, m=curM-i; while(m<=0){ m+=12; y--; } const v=c.mon[y+'-'+m]||0; o.mons[y+'-'+m]=(o.mons[y+'-'+m]||0)+v; }
+  });
+  const out = [];
+  mg.forEach(o=>{ const vs=Object.values(o.mons); o.sum=vs.reduce((a,b)=>a+b,0); o.n=vs.filter(v=>v>0).length; o.avg=o.sum/6;
+    if(o.n>=CS_CARE_MINBUY && o.avg>=CS_CARE_MINAVG) out.push({name:o.name, n:o.n, avg:o.avg, h:csHash(o.name), owner:''}); });
+  out.slice().sort((a,b)=>(a.h<b.h?-1:a.h>b.h?1:0) || a.name.localeCompare(b.name,'th')).forEach((x,i)=>{ x.owner = i%2===0 ? 'วัน' : 'กระแต'; });   // เรียงตามแฮชชื่อ แล้วสลับวัน/กระแต → สองคนได้จำนวนเท่ากัน (±1) และลำดับคงที่ทุกเครื่อง
+  return out.sort((a,b)=>b.avg-a.avg || a.name.localeCompare(b.name,'th'));
+}
+// วัน จ.–ศ. (ไม่หยุด) ของเดือนที่ T อยู่ ตั้งแต่ CS_CARE_FROM
+function csCareDays(T){
+  const d = csDnDate(T), y = d.getUTCFullYear(), m = d.getUTCMonth()+1, out = [];
+  const [fy,fm,fk] = CS_CARE_FROM.split('-').map(Number), fromDn = csDn(fy,fm,fk);
+  for(let k=1;k<=31;k++){ const dn = csDn(y,m,k); if(csDnDate(dn).getUTCMonth()+1!==m) break; const w = csDnDate(dn).getUTCDay();
+    if(w>=1 && w<=5 && !RETRY_HOLIDAYS.includes(csYmd(dn)) && dn>=fromDn) out.push(dn); }
+  return out;
+}
+// ผล: {items:{วัน:[…],กระแต:[…]} tier 9, names:Set ของทั้งสองคน} · deterministic จากลิสต์ + บันทึกการโทร
+function csCareDay(E, log, T, isNewDay){
+  const res = {items:{'วัน':[],'กระแต':[]}, names:new Set()};
+  if(!isNewDay || !E.care || !E.care.length) return res;
+  const days = csCareDays(T), idx = days.indexOf(T); if(idx<0) return res;
+  CS_CARE_TEAM.forEach(w=>{
+    const list = E.care.filter(x=>x.owner===w);
+    const add = (b,extra)=>{ res.items[w].push({name:b.name, tier:9, big:b.n, ...extra}); res.names.add(b.name); };
+    if(list[idx]) add(list[idx]);
+    if(idx>=1 && list[idx-1]){   // ไม่รับสายเมื่อวันทำการก่อนหน้า → ขึ้นอีกครั้งเดียว
+      const b = list[idx-1], sd = days[idx-1], m = (log||{})[b.name];
+      if(m && m.status==='call' && m.t && csLogOk(m.t)){
+        const td = csTsDn(m.t), r = E.cands.get(b.name);
+        if(td>=sd && td<T && T-td<=14 && !(r && r.lastAll>=sd) && !res.names.has(b.name)) add(b,{bigRetry:td});
+      }
+    }
+  });
+  return res;
+}
+function csCareReason(item){
+  let s = '💚 ลูกค้าประจำ ซื้อ '+item.big+' ใน 6 เดือน';
+  if(item.bigRetry) s += ' · โทรซ้ำ: ไม่รับสายเมื่อ '+csFmt(item.bigRetry);
+  const r = (typeof CS!=='undefined' && CS) ? CS.cands.get(item.name) : null;
+  if(r) s += ' · ซื้อล่าสุด '+csFmt(r.lastAll)+' ('+r.dslAll+' วันที่แล้ว)'+(r.topCat?' · หมวดหลัก '+(CS_CATNAME[r.topCat]||r.topCat):'');
+  return s;
+}
 // เจ้าของใบ ตามที่ตกลง: ราชการ→แจง · บิลใหญ่→กระแต/วัน สลับ · เงียบ→วัน · ถึงรอบ/ดึงกลับ→กระจายเท่ากัน (แฮชชื่อ) · นัดโทรซ้ำ→คนที่โทร
 function csOwner(name, tier, whoLogged){
   if(tier===1) return CS_TEAM.includes(whoLogged) ? whoLogged : CS_TEAM[csHash(name)%3];
@@ -2577,7 +2643,8 @@ const csExcluded = n => isControl(n) || isWaitQueue(n) || isHeld(n);   // ต้
 // ใบของ who วันนี้ (ยังไม่ใส่รายการสินค้า)
 function csCompose(E, who, log, isNewDay, ctx){
   const T = E.T, items = [], used = new Set();
-  const bigDay = csBigDay(E, log, T, isNewDay); bigDay.names.forEach(n=>used.add(n));   // รายใหญ่ของวันนี้: ไม่ไปโผล่ในใบปกติของใคร
+  const bigDay = csBigDay(E, log, T, isNewDay); bigDay.names.forEach(n=>used.add(n));
+  const careDay = csCareDay(E, log, T, isNewDay); careDay.names.forEach(n=>used.add(n));   // ลูกค้าประจำของวันนี้ (ทั้งวัน/กระแต): แสดงครั้งเดียว ไม่ซ้ำข้ามคน   // รายใหญ่ของวันนี้: ไม่ไปโผล่ในใบปกติของใคร
   const meta = n => (log||{})[n];
   const oc = (ctx && ctx.oc) || csLS.get('ofm_cs_outcome',{});   // ผลการโทร: โหมดใบกลาง = จากชีท (hist) + ที่เพิ่งกดบนเครื่องนี้ · โหมดเดิม = เฉพาะเครื่องนี้
   const blocked = n => { const m=meta(n); if(!(m && (m.status==='ok'||m.status==='no') && m.t)) return false;
@@ -2591,13 +2658,13 @@ function csCompose(E, who, log, isNewDay, ctx){
   // รายค้าง = เคยขึ้นใบของ who (ในเครื่องนี้ ≤14 วัน) แต่ยังไม่มีการกดเลย
   const carry = [];
   readSheets(who).forEach(({dn,st})=>st.items.forEach(it=>{
-    if(carry.some(x=>x.name===it.n) || pressedSince(it.n,dn) || stale(it.n,dn) || blocked(it.n) || it.t===8 || bigDay.names.has(it.n) || csExcluded(it.n) || (it.t===4 && csOwner(it.n,4)!==who)) return;   // ④ จากใบเก่า (กฎ ④→วัน): ข้ามถ้าแฮชใหม่ไม่ใช่ของคนนี้ กันซ้ำ   // 27 พ.ย.: รายค้างจากใบเก่าต้องผ่านกฎ กลุ่มทดลอง/รอคิว/เก็บไว้ไม่โทร ด้วย
+    if(carry.some(x=>x.name===it.n) || pressedSince(it.n,dn) || stale(it.n,dn) || blocked(it.n) || it.t===8 || it.t===9 || bigDay.names.has(it.n) || careDay.names.has(it.n) || csExcluded(it.n) || (it.t===4 && csOwner(it.n,4)!==who)) return;   // ④ จากใบเก่า (กฎ ④→วัน): ข้ามถ้าแฮชใหม่ไม่ใช่ของคนนี้ กันซ้ำ   // 27 พ.ย.: รายค้างจากใบเก่าต้องผ่านกฎ กลุ่มทดลอง/รอคิว/เก็บไว้ไม่โทร ด้วย
     carry.push({name:it.n, from:dn});
   }));
   const carryNames = new Set(carry.map(x=>x.name));
   // otherCarry ต้องไม่รวมรายที่ถูกกันออก (ไม่งั้นรายที่กันแล้วยังบล็อกคนอื่นต่อ)
   const otherCarry = new Set();
-  CS_TEAM.filter(w=>w!==who).forEach(w=>readSheets(w).forEach(({dn,st})=>st.items.forEach(it=>{ if(it.t!==8 && !pressedSince(it.n,dn) && !stale(it.n,dn)) otherCarry.add(it.n); })));
+  CS_TEAM.filter(w=>w!==who).forEach(w=>readSheets(w).forEach(({dn,st})=>st.items.forEach(it=>{ if(it.t!==8 && it.t!==9 && !pressedSince(it.n,dn) && !stale(it.n,dn)) otherCarry.add(it.n); })));
   carry.forEach(x=>{ if(items.length<Math.min(CS_QUOTA,CS_MAX_CARRY)){ items.push({name:x.name, tier:1, carry:true, from:x.from}); used.add(x.name); } });
   // นัดเช็กของ: ลูกค้าขอเช็กสต็อกก่อน ≥3 วันทำการ (≤14 วัน) · ยังไม่กดผลใหม่ · ยังไม่ซื้อหลังวันนั้น · เฉพาะคนที่บันทึกไว้
   Object.keys(oc).forEach(n=>{ const x=oc[n]; if(!x || x.v!=='ขอเช็กของก่อน' || !x.t || (x.w && x.w!==who)) return;
@@ -2636,7 +2703,7 @@ function csCompose(E, who, log, isNewDay, ctx){
     mine.sort(cmpR);
     mine.forEach(r=>{ if(items.length<CS_QUOTA){ items.push({name:r.name, tier:r.tier}); used.add(r.name); } });
   }
-  return (who==='แจง' ? bigDay.items : []).concat(items);   // รายใหญ่ขึ้นก่อน และไม่นับใน quota
+  return (who==='แจง' ? bigDay.items : []).concat(careDay.items[who]||[], items);   // รายใหญ่ขึ้นก่อน และไม่นับใน quota
 }
 // ══ ใบโทรกลาง (4 ธ.ค. 69): เก็บใบ + ผลการโทรในชีท ให้ทุกเครื่องเห็นเหมือนกัน · Apps Script: work/2026-12-04/callsheet_shared/CallSheet.gs ══
 // ปลายทางยังเป็นของเดิม (ไม่มี mode=hist/sheets) → csFetchShared คืน null → ใช้ localStorage แบบเดิมทุกอย่าง
@@ -2723,6 +2790,7 @@ function csLinesFor(item, lines){
 }
 function csScriptFor(item){
   if(item.tier===8) return csIsGov(item.name) ? 'ส-7' : 'ส-6';
+  if(item.tier===9) return csIsGov(item.name) ? 'ส-9' : 'ส-8';
   const r = CS.cands.get(item.name);
   if(item.tier!==1) return CS_SCRIPT_ID[item.tier];
   if(r && r.tier>=2) return CS_SCRIPT_ID[r.tier];
@@ -2752,6 +2820,7 @@ function csScriptHTML(item, id, lr){
 }
 function csReason(item, lr){
   if(item.tier===8) return escHTML(csBigReason(item));
+  if(item.tier===9) return escHTML(csCareReason(item));
   if(item.tier===7) return escHTML(CS_BIG_KEEP.has(item.name) ? CS_BIG_REASON : CS_PIN_REASON);
   const r = CS.cands.get(item.name), i = r && r.info;
   const lastTxt = (lr && lr.rows.length) ? ' · ครั้งล่าสุด '+lr.rows.slice(0,2).map(x=>x.v+' ×'+csQty(x.qty)).join(' · ')+(lr.rows.length>2?` (+${lr.rows.length-2} รายการ)`:'') : '';
@@ -2774,6 +2843,7 @@ function csReason(item, lr){
 function csRecoHTML(item, lr){
   const r = CS.cands.get(item.name), t = item.tier===1 ? (r?r.tier:0) : item.tier;
   const base = lr && lr.rows.length ? 'ของเดิม: '+lr.rows.slice(0,3).map(x=>escHTML(x.v)+' ×'+csQty(x.qty)).join(', ')+(lr.rows.length>3?' …':'') : '';
+  if(t===9) return '💚 '+(base||'ขอบคุณที่ใช้บริการ ถามว่าบริการโอเคไหม')+' · ห้ามพูดเรื่องยอดลด/ราคา/ส่วนลด';
   if(t===8) return '⭐ '+(base||'ถามว่าช่วงนี้ของใกล้หมดอะไร')+' · ห้ามพูดเรื่องยอดลด/ราคา';
   if(t===7) return '⚠️ ไม่ขายสายแรก — ฟังก่อน';
   if(t===2) return '❌ ไม่เสนอสินค้า/ราคาในสาย';
@@ -2885,10 +2955,10 @@ async function renderTodaySheet(){
     items = csCompose(CS, who, CS.log||{}, isNewDay);
     if(CS_STATE.usedLog) csLS.set(key, {v:CS_SHEET_VER, items: items.map(csEncItem)});   // ตรึงใบวันนี้ (เฉพาะตอนมีบันทึกการโทรครบ)
   }
-  items = items.filter(it=>it.tier===8 || (!csExcluded(it.name) && (CS.cands.has(it.name) || it.tier===1 || it.tier===7)));   // กรองซ้ำหลังตรึง: ใบที่ตรึงไว้ก่อนรายนั้นถูกเก็บไว้/ควบคุม ต้องหลุดออกด้วย
-  const nCarry = items.filter(i=>i.tier===1).length, nBig = items.filter(i=>i.tier===8).length;
+  items = items.filter(it=>it.tier===8 || it.tier===9 || (!csExcluded(it.name) && (CS.cands.has(it.name) || it.tier===1 || it.tier===7)));   // กรองซ้ำหลังตรึง: ใบที่ตรึงไว้ก่อนรายนั้นถูกเก็บไว้/ควบคุม ต้องหลุดออกด้วย
+  const nCarry = items.filter(i=>i.tier===1).length, nBig = items.filter(i=>i.tier===8).length, nCare = items.filter(i=>i.tier===9).length;
   const dateTxt = `${['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][dow]} ${now.getDate()} ${THAI_MO[now.getMonth()]} ${now.getFullYear()+543}`;
-  head.textContent = `📞 ใบโทรวันนี้ ของ ${who} — วันนี้ ${items.length-nBig} ราย · ค้าง ${nCarry} ราย`+(nBig?` · ⭐ รายใหญ่โทรประจำ +${nBig} ราย (งานเพิ่ม)`:'');
+  head.textContent = `📞 ใบโทรวันนี้ ของ ${who} — วันนี้ ${items.length-nBig-nCare} ราย · ค้าง ${nCarry} ราย`+(nBig?` · ⭐ รายใหญ่โทรประจำ +${nBig} ราย (งานเพิ่ม)`:'')+(nCare?` · 💚 ลูกค้าประจำ (ดูแล) +${nCare} ราย (งานเพิ่ม)`:'');
   sub.textContent = `OfficeMate Plus+ สาขาสระบุรี · ${dateTxt}` + (isNewDay?'':' · วันนี้ไม่มีใบใหม่ แสดงเฉพาะรายค้าง');
   if(!CS.shared) shNote = '<span style="color:#b45309;font-size:11px;">ℹ️ ใบนี้เก็บในเครื่องนี้เท่านั้น (ระบบใบกลางยังไม่พร้อม)</span> ';
   msg.innerHTML = shNote + (CS_STATE.usedLog?'':'<span style="color:#b45309;">⚠️ โหลดบันทึกการโทรไม่ได้ — ใบนี้อาจรวมรายที่คุยแล้ว และยังไม่ตรึงใบ</span> ') + (items.length?'':'— วันนี้ไม่มีรายที่ต้องโทร —');
@@ -2909,11 +2979,12 @@ function csSayLine(it){
   for(const t of L){ const r = t.replace(re,'').trim(); if(r) out.push(r); if(out.join(' ').length>=25) break; }
   return out.join(' ');
 }
-const CS_TIER_SHORT = {8:'⭐ รายใหญ่',1:'โทรซ้ำ',7:'ปักหมุด',2:'ราชการ',3:'บิลใหญ่',4:'ลูกค้าเงียบ',5:'ถึงรอบซื้อ',6:'เลยรอบนาน'};
+const CS_TIER_SHORT = {9:'💚 ลูกค้าประจำ',8:'⭐ รายใหญ่',1:'โทรซ้ำ',7:'ปักหมุด',2:'ราชการ',3:'บิลใหญ่',4:'ลูกค้าเงียบ',5:'ถึงรอบซื้อ',6:'เลยรอบนาน'};
 const CS_DOW_TH = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 // เหตุผล 1 บรรทัดภาษาคน (ไม่มีตัวเลข/เปอร์เซ็นต์) — แสดงอย่างเดียว ไม่กระทบการคัดรายชื่อ
 function csReasonShort(item){
   if(item.tier===8) return csBigReason(item);
+  if(item.tier===9) return csCareReason(item);
   if(item.tier===7) return CS_BIG_KEEP.has(item.name) ? CS_BIG_REASON : CS_PIN_REASON;
   if(item.tier===1){
     if(item.follow) return 'ลูกค้าขอเช็กของเมื่อ '+csFmt(item.follow)+' — โทรถามผลเช็กสต็อก';
@@ -2951,13 +3022,17 @@ function renderRows(items, linesMap){
   const tbl = document.getElementById('ts-table'), body = document.getElementById('ts-body');
   tbl.style.display = items.length ? '' : 'none';
   CS_ITEMS = items.map(it=>({...it, lr: linesMap ? csLinesFor(it, linesMap.get(it.name)) : null, script: csScriptFor(it)}));
-  const nB = CS_ITEMS.filter(x=>x.tier===8).length;
+  const nB = CS_ITEMS.filter(x=>x.tier===8).length, nC = CS_ITEMS.filter(x=>x.tier===9).length;
+  const grp = it => it.tier===8?'b':(it.tier===9?'c':'n');
   const hdr = (t,bg)=>`<tr><td colspan="4" style="background:${bg};font-weight:700;padding:5px 8px;">${t}</td></tr>`;
   body.innerHTML = CS_ITEMS.map((it,i)=>{
     const sc = CALL_SCRIPTS[it.script], full = csScriptHTML(it, it.script, it.lr);
     const canCopy = it.script==='ส-2' || it.script==='ส-3';
     const say = csSayLine(it);
-    const sec = nB && i===0 ? hdr('⭐ รายใหญ่โทรประจำ ('+nB+' ราย) — งานเพิ่ม ไม่นับใน quota 8 ราย','#fef3c7') : (nB && i===nB && CS_ITEMS.length>nB ? hdr('📞 ใบปกติ ('+(CS_ITEMS.length-nB)+' ราย)','#e2e8f0') : '');
+    const sec = (i===0 ? grp(it)!=='n' : grp(CS_ITEMS[i-1])!==grp(it))
+      ? (grp(it)==='b' ? hdr('⭐ รายใหญ่โทรประจำ ('+nB+' ราย) — งานเพิ่ม ไม่นับใน quota 8 ราย','#fef3c7')
+        : grp(it)==='c' ? hdr('💚 ลูกค้าประจำ (ดูแล) — '+nC+' ราย งานเพิ่ม ไม่นับใน quota 8 ราย','#d1fae5')
+        : hdr('📞 ใบปกติ ('+(CS_ITEMS.length-nB-nC)+' ราย)','#e2e8f0')) : '';
     return sec+`<tr data-name="${escHTML(it.name)}">
       <td style="font-weight:700;">${i+1}</td>
       <td><div class="cs-name" style="font-size:15px;"><span class="cust-link" data-n="${escHTML(it.name)}" data-src="sheet">${escHTML(it.name)}</span> <span class="ts-chip ts-t${it.tier}">${it.follow?'นัดเช็กของ':CS_TIER_SHORT[it.tier]}</span></div>
