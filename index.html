@@ -2237,7 +2237,7 @@ async function loadRetry(){
 const CS_FIRST_DAY = '2026-11-14';
 // กลุ่ม "เก็บไว้ไม่โทร 20%" (ลำดับ ⑤) — ซ่อนจากรายชื่อเดิมด้านล่างแบบเดียวกับ isControl · ชุดนี้ถูกตั้งตอนใบโทรคำนวณเสร็จ (ใบโทรโหลดก่อนส่วนเดิม)
 window.CS_HOLD_SET = new Set();
-function isHeld(name){ return !!name && window.CS_HOLD_SET.has(name); }
+function isHeld(name){ return !!name && !(typeof CS_BIG_KEEP!=='undefined' && CS_BIG_KEEP.has(name)) && window.CS_HOLD_SET.has(name); }
 // ซ่อนชื่อกลุ่ม "เก็บไว้ไม่โทร" ที่หลุดไปอยู่ในตารางอื่นของหน้า (ตาราง hardcoded / ที่สร้างทีหลัง) — เฝ้าดูการเปลี่ยนของหน้า แล้วซ่อนแถวนั้น
 let CS_HIDE_T = null;
 function csHideHeld(){
@@ -2257,7 +2257,11 @@ const CS_SCRIPT_ID = {2:'ส-1',3:'ส-2',4:'ส-4',5:'ส-3',6:'ส-5',7:'ส-4
 // ── ปักหมุด 9 ราย (เจ้าของสั่ง 20 พ.ย. 69) — ขึ้นต้นส่วนรายใหม่ ส. 21 – ส. 28 พ.ย. 69 (ใบรายใหม่จริง อ. 24 – ศ. 27) แล้วหมดอายุเอง (กลับกติกาเดิม) ──
 // ลำดับ = ลำดับในชุดคนรับ (แจง · กระแต · วัน วนเท่ากัน) ใช้เมื่อรายนั้นไม่อยู่ในกฎแบ่งคนเดิม · ไม่แสดงยอดเงิน/ราคา
 const CS_PIN_FROM = '2026-12-03', CS_PIN_TO = '2026-12-24';   // ธ.ค. 69: เอกชนที่ ธ.ค. 68 ซื้อ ≥฿5,000 แต่ ธ.ค. 69 ยังไม่มา (ราชการเข้าเกณฑ์ ② อัตโนมัติอยู่แล้ว)
-const CS_PIN_NAMES = ['บริษัท ธนสรร ไรซ์ จำกัด','บริษัท วิรัชทุ่งสงค้าข้าว จำกัด','บริษัท ข้าวอร่อย จำกัด','บริษัท วัชรธุรกิจเซ็นเตอร์ จำกัด','บริษัท เดอะริทซ์ กรุ๊ป เซอร์วิส จำกัด','บริษัท ปตท. จำกัด (มหาชน)','บริษัท โรงสีสวัสดิ์ไพบูลย์ จำกัด','บริษัท วราภรณ์ สมพงษ์ ฟู้ดส์ จำกัด'];
+const CS_PIN_NAMES = ['บริษัท ธนสรร ไรซ์ จำกัด','บริษัท วิรัชทุ่งสงค้าข้าว จำกัด','บริษัท ข้าวอร่อย จำกัด','บริษัท วัชรธุรกิจเซ็นเตอร์ จำกัด','บริษัท เดอะริทซ์ กรุ๊ป เซอร์วิส จำกัด','บริษัท ปตท. จำกัด (มหาชน)','บริษัท โรงสีสวัสดิ์ไพบูลย์ จำกัด','บริษัท วราภรณ์ สมพงษ์ ฟู้ดส์ จำกัด','บริษัท ทีบีเอสไรซ์มิลล์ จำกัด','โรงเรียนเตรียมอุดมศึกษาพัฒนาการ สระบุรี','บริษัท บรอดเวย์ พรีซิชั่น(ไทยเเลนด์)จำกัด','ห้างหุ้นส่วนจำกัด เอ.บี.เค เซ็นเตอร์','บริษัท ศ.เกษตรภัณฑ์ จำกัด','บริษัท ไทล์แมนท์ (ประเทศไทย) คอร์ปอเรชั่น จำกัด','บริษัท ล้อพูนผลไรซ์มิลล์ จำกัด','ห.จ.ก.เอกประเสริฐแดรี่ฟู้ดส์','บริษัท อีซูซุลพบุรี จำกัด'];
+
+// รายใหญ่ (ปีก่อน ก.พ.–10 ธ.ค. ≥฿50K) ยอดสะสมลด >20% — เจ้าของสั่ง 11 ธ.ค. 69: ปักหมุดเข้าใบโทร + ไม่สุ่มเข้ากลุ่มเก็บไว้ไม่โทร + ไล่ได้แม้ซื้อเดือนนี้แล้ว
+const CS_BIG_KEEP = new Set(["บริษัท วิรัชทุ่งสงค้าข้าว จำกัด", "บริษัท ข้าวอร่อย จำกัด", "บริษัท ทีบีเอสไรซ์มิลล์ จำกัด", "โรงเรียนเตรียมอุดมศึกษาพัฒนาการ สระบุรี", "บริษัท บรอดเวย์ พรีซิชั่น(ไทยเเลนด์)จำกัด", "ห้างหุ้นส่วนจำกัด เอ.บี.เค เซ็นเตอร์", "บริษัท ศ.เกษตรภัณฑ์ จำกัด", "บริษัท ไทล์แมนท์ (ประเทศไทย) คอร์ปอเรชั่น จำกัด", "บริษัท ล้อพูนผลไรซ์มิลล์ จำกัด", "ห.จ.ก.เอกประเสริฐแดรี่ฟู้ดส์", "บริษัท อีซูซุลพบุรี จำกัด"]);
+const CS_BIG_REASON = 'รายใหญ่ปีก่อน — ถามว่าช่วงนี้ของหมวดไหนสั่งที่อื่น (ห้ามพูดว่ายอดลด · ห้ามสัญญาราคา)';
 const CS_PIN_RR = ['แจง','กระแต','วัน'];
 const CS_PIN_REASON = 'ปีก่อนซื้อ ธ.ค. แต่ปีนี้ยังไม่มา';
 // ★ ถ้อยคำสคริปต์ ส-1..ส-5 อยู่ที่ตัวแปรเดียวนี้ (ฉบับแก้ของฝ่ายขาย work/2026-11-13/sales_scripts.md · แก้ได้ที่นี่ที่เดียว)
@@ -2430,7 +2434,7 @@ function csEngine(main, paper, log, nowDate, tries){
   cands.forEach(r=>{
     const ks = Object.keys(r.tiers).map(Number).sort((a,b)=>a-b);
     r.tier = ks[0]||0; r.info = ks.length ? r.tiers[ks[0]] : null;
-    if(r.tier===5 && csHash(r.name+'|'+r.info.cat+'|'+week)%100 < 20){
+    if(r.tier===5 && !CS_BIG_KEEP.has(r.name) && csHash(r.name+'|'+r.info.cat+'|'+week)%100 < 20){
       r.held = true; hold.push({week, name:r.name, cat:r.info.cat, gap:r.info.gap, dsl:r.info.dsl, ratio:Math.round(r.info.ratio*100)});
       r.tier = 0; r.info = null;
     }
@@ -2503,7 +2507,7 @@ function csCompose(E, who, log, isNewDay, ctx){
         if(items.length>=CS_QUOTA || used.has(n) || carryNames.has(n) || otherCarry.has(n) || blocked(n)) return;
         if(csExcluded(n)) return;
         const m = meta(n); if(m && m.status==='call' && m.t && csLogOk(m.t) && T-csTsDn(m.t)<=14) return;   // ไม่รับสายเมื่อเร็ว ๆ นี้ = เรื่องของนัดโทรซ้ำ
-        const r = E.cands.get(n); if(r && r.boughtThisMonth) return;                                         // ซื้อเดือนนี้แล้ว = ไม่ต้องไล่
+        const r = E.cands.get(n); if(r && r.boughtThisMonth && !CS_BIG_KEEP.has(n)) return;                                         // ซื้อเดือนนี้แล้ว = ไม่ต้องไล่
         const owner = (r && r.tier) ? csOwner(n, r.tier) : CS_PIN_RR[idx%3];
         if(owner!==who) return;
         items.push({name:n, tier:7}); used.add(n);
@@ -2636,7 +2640,7 @@ function csScriptHTML(item, id, lr){
     (id==='ส-5'?'<div style="margin-top:4px;color:#b45309;">'+escHTML(CALL_SCRIPT_DISCOUNT)+'</div>':'');
 }
 function csReason(item, lr){
-  if(item.tier===7) return escHTML(CS_PIN_REASON);
+  if(item.tier===7) return escHTML(CS_BIG_KEEP.has(item.name) ? CS_BIG_REASON : CS_PIN_REASON);
   const r = CS.cands.get(item.name), i = r && r.info;
   const lastTxt = (lr && lr.rows.length) ? ' · ครั้งล่าสุด '+lr.rows.slice(0,2).map(x=>x.v+' ×'+csQty(x.qty)).join(' · ')+(lr.rows.length>2?` (+${lr.rows.length-2} รายการ)`:'') : '';
   let main = '';
@@ -2796,7 +2800,7 @@ const CS_TIER_SHORT = {1:'โทรซ้ำ',7:'ปักหมุด',2:'ร�
 const CS_DOW_TH = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 // เหตุผล 1 บรรทัดภาษาคน (ไม่มีตัวเลข/เปอร์เซ็นต์) — แสดงอย่างเดียว ไม่กระทบการคัดรายชื่อ
 function csReasonShort(item){
-  if(item.tier===7) return CS_PIN_REASON;
+  if(item.tier===7) return CS_BIG_KEEP.has(item.name) ? CS_BIG_REASON : CS_PIN_REASON;
   if(item.tier===1){
     if(item.follow) return 'ลูกค้าขอเช็กของเมื่อ '+csFmt(item.follow)+' — โทรถามผลเช็กสต็อก';
     if(item.retry) return 'ไม่รับสายเมื่อวัน'+CS_DOW_TH[csDnDate(item.retry.td).getUTCDay()]+' โทรซ้ำอีกครั้ง';
