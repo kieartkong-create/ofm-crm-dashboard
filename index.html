@@ -91,12 +91,14 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
 #todaysheet .ts-full{font-size:12px;color:#0f172a;background:#f8fafc;border-radius:6px;padding:6px 8px;margin-top:4px;line-height:1.55;}
 #todaysheet .ts-btn{border:1.5px solid #99f6e4;background:#fff;color:#0f766e;border-radius:7px;font-size:11px;padding:3px 9px;cursor:pointer;font-family:inherit;margin-top:4px;}
 #todaysheet select{font-size:11px;font-family:inherit;padding:2px 4px;margin-bottom:4px;}
+#duelist table{width:100%;border-collapse:collapse;} #duelist th{background:#0f766e;color:#fff;font-size:11px;padding:6px 8px;text-align:left;} #duelist td{padding:6px 8px;border-bottom:1px solid #e5e9f0;vertical-align:top;font-size:12px;}
+#duelist .ts-chip{display:inline-block;font-size:10px;font-weight:700;border-radius:10px;padding:1px 8px;background:#e2e8f0;color:#334155;} #duelist .ts-t2{background:#e0e7ff;color:#3730a3;} #duelist .ts-t5{background:#dcfce7;color:#166534;} #duelist .ts-t6{background:#fce7f3;color:#9d174d;}
 #todaysheet .ts-box{display:inline-block;width:13px;height:13px;border:1.5px solid #94a3b8;border-radius:3px;margin-right:5px;vertical-align:-2px;}
 #todaysheet .ts-done{opacity:.55;}
 .print-only{display:none;}
 @media print{
   th.print-only,td.print-only{display:table-cell !important;} div.print-only{display:block !important;}
-  #todaysheet th{background:#0f766e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  #todaysheet th,#duelist th{background:#0f766e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   body *{visibility:hidden;}
   .print-target,.print-target *{visibility:visible;}
   .print-target{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;box-shadow:none;border:none;}
@@ -184,6 +186,23 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
       <th style="width:4%;">#</th><th style="width:70%;">ลูกค้า · ทำไมโทร · พูดว่า</th>
       <th class="no-print" style="width:26%;">ผล</th>
       <th class="print-only" style="width:26%;">ผล</th></tr></thead><tbody id="ts-body"></tbody></table>
+  </div>
+
+  <!-- ── 🗓 ลูกค้าถึงรอบซื้อ (ทั้งหมด) + รอบรายสินค้า กระดาษ/หมึก (4 ธ.ค. 69) ────────────────── -->
+  <div class="card" id="duelist" style="padding:14px;margin-bottom:24px;">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+      <span style="font-size:16px;font-weight:700;color:#0f172a;">🗓 ลูกค้าถึงรอบซื้อ (ทั้งหมด)</span>
+      <span id="due-sum" style="font-size:12px;font-weight:700;color:#0f766e;">กำลังโหลด…</span>
+      <span class="no-print" style="margin-left:auto;display:flex;gap:6px;align-items:center;">
+        <select id="due-filter" onchange="csDueSetFilter(this.value)" style="font-size:12px;padding:3px 6px;"><option value="">ทั้งหมด</option></select>
+        <button class="ts-btn" style="margin:0;" onclick="printSection('duelist')">🖨 พิมพ์หน้านี้</button>
+      </span>
+    </div>
+    <div style="font-size:11px;color:#475569;margin-bottom:8px;">เรียง: ถึงรอบก่อน (ใกล้เลยรอบขึ้นบน) แล้วต่อด้วยเลยรอบนาน (เพิ่งเลยขึ้นบน) · ใช้เกณฑ์เดียวกับใบโทร · ไม่รวมรายที่ซื้อหมวดนั้นแล้ว/รายที่ไม่ให้โทร · รอบรายสินค้าคิดเฉพาะกระดาษและหมึก-ไอที</div>
+    <table><thead><tr>
+      <th style="width:3%;">#</th><th style="width:22%;">ลูกค้า</th><th style="width:9%;">หมวดที่ถึงรอบ</th><th style="width:8%;">ซื้อล่าสุด</th>
+      <th style="width:8%;">ปกติซื้อทุก</th><th style="width:8%;">สถานะ</th><th style="width:9%;">ในใบของใคร</th><th style="width:33%;">สินค้าที่ถึงรอบ</th></tr></thead>
+      <tbody id="due-body"><tr><td colspan="8" style="color:#64748b;padding:12px;">กำลังโหลด…</td></tr></tbody></table>
   </div>
 
   <!-- Period Selector -->
@@ -1933,7 +1952,8 @@ function tsPrintLandscape(on){
 window.addEventListener('beforeprint', ()=>{
   const ts = document.getElementById('todaysheet');
   // เฉพาะตอนใบโทรเป็นเป้าพิมพ์และมองเห็นอยู่ (แท็บอื่นที่ซ่อนใบโทรไว้ ไม่โดนแตะ)
-  tsPrintLandscape(!!(ts && ts.classList.contains('print-target') && ts.offsetParent !== null));
+  const dl = document.getElementById('duelist');
+  tsPrintLandscape(!!((ts && ts.classList.contains('print-target') && ts.offsetParent !== null) || (dl && dl.classList.contains('print-target') && dl.offsetParent !== null)));
 });
 window.addEventListener('afterprint', ()=>tsPrintLandscape(false));
 
@@ -1949,6 +1969,23 @@ function fetchCallLog(tries=3){
       window[cb] = data => done(data || {});
       sc.onerror = ()=>{ clearTimeout(t); delete window[cb]; sc.remove(); n>1 ? attempt(n-1) : resolve(null); };
       sc.src = `${CALL_LOG_URL}?callback=${cb}`;
+      document.body.appendChild(sc);
+    };
+    attempt(tries);
+  });
+}
+// JSONP ทั่วไป (4 ธ.ค. 69 ใบโทรกลาง): ok(d) = ตรวจรูปแบบคำตอบ · ไม่ผ่าน/หมดเวลา → null (ถอยกลับไปใช้ localStorage) · ไม่ลองซ้ำเมื่อรูปแบบไม่ใช่ของใหม่
+function csJsonp(qs, ok, tries=2, ms=12000){
+  return new Promise(resolve=>{
+    const attempt = n => {
+      const cb = '__csj_' + Date.now() + '_' + Math.random().toString(36).slice(2,7) + '_' + n;
+      const sc = document.createElement('script');
+      const cleanup = ()=>{ clearTimeout(t); delete window[cb]; sc.remove(); };
+      const retry = ()=>{ cleanup(); n>1 ? attempt(n-1) : resolve(null); };
+      const t = setTimeout(retry, ms);
+      window[cb] = d => { cleanup(); let good=false; try{ good = !!ok(d); }catch(_){} resolve(good ? d : null); };
+      sc.onerror = retry;
+      sc.src = `${CALL_LOG_URL}?${qs}&callback=${cb}`;
       document.body.appendChild(sc);
     };
     attempt(tries);
@@ -2291,7 +2328,8 @@ const csLS = { get(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.p
 let CS = null;       // ผลคำนวณล่าสุด
 let CS_ITEMS = [];   // แถวที่แสดงอยู่ (ให้ปุ่มคัดลอกอ้าง)
 const CS_ADMIN = /[?&]admin=1/.test(location.search);
-let CS_STATE = {loading:false, err:null, detailFor:null, lines:null, usedLog:false};
+let CS_STATE = {loading:false, err:null, detailFor:null, lines:null, usedLog:false, rseq:0};
+const CS_SHEET_VER = '2026-12-03';   // เปลี่ยนเลขนี้เมื่อกติกาแบ่งใบเปลี่ยน → ใบที่ตรึงไว้ด้วยกติกาเก่าจะคำนวณใหม่ (ใบกลางในชีทเก็บแยกตามเลขนี้)
 
 // หมวดต่อบรรทัดสินค้า (นิยามเดียวกับ DA: กระดาษ = V มี 'กระดาษถ่ายเอกสาร' หรือ (A4 และ กระดาษ))
 function csLineCat(y,v){
@@ -2424,16 +2462,18 @@ function csOwner(name, tier, whoLogged){
 }
 const csExcluded = n => isControl(n) || isWaitQueue(n) || isHeld(n);   // ต้องกรองทุกเส้นทาง: ปักหมุด · ค้าง · โทรซ้ำ · รายใหม่ · ใบที่ตรึงไว้
 // ใบของ who วันนี้ (ยังไม่ใส่รายการสินค้า)
-function csCompose(E, who, log, isNewDay){
+function csCompose(E, who, log, isNewDay, ctx){
   const T = E.T, items = [], used = new Set();
   const meta = n => (log||{})[n];
-  const oc = csLS.get('ofm_cs_outcome',{});   // ผลที่เลือกบนเครื่องนี้ (บันทึกการโทรกลางยังไม่ส่งผลกลับมา)
+  const oc = (ctx && ctx.oc) || csLS.get('ofm_cs_outcome',{});   // ผลการโทร: โหมดใบกลาง = จากชีท (hist) + ที่เพิ่งกดบนเครื่องนี้ · โหมดเดิม = เฉพาะเครื่องนี้
   const blocked = n => { const m=meta(n); if(!(m && (m.status==='ok'||m.status==='no') && m.t)) return false;
     const x=oc[n], notNeed = !!(x && x.v==='ยังไม่ต้องใช้' && Math.abs(new Date(m.t).getTime()-x.t)<6*3600e3);
     return T-csTsDn(m.t) <= (notNeed?30:14); };   // คุยแล้ว/ไม่สนใจใน 14 วัน · ยังไม่ต้องใช้ 30 วัน
   const pressedSince = (n,dn) => { const m=meta(n); return !!(m && m.t && csTsDn(m.t)>=dn); };
   const stale = (n,dn) => { const r=E.cands.get(n); return !!(r && r.lastAll>=dn); };       // ซื้อแล้วหลังวันที่ขึ้นใบ
-  const readSheets = w => { const out=[]; for(let back=1; back<=14; back++){ const st=csLS.get('ofm_cs_sheet|'+csYmd(T-back)+'|'+w,null); if(st) out.push({dn:T-back, st}); } return out; };
+  const readSheets = ctx && ctx.sheets
+    ? w => { const out=[], m=ctx.sheets[w]||{}; for(let back=1; back<=14; back++){ const y=csYmd(T-back), it=m[y]; if(Array.isArray(it)) out.push({dn:T-back, st:{items:it}}); else { const st=csLS.get('ofm_cs_sheet|'+y+'|'+w,null); if(st && Array.isArray(st.items)) out.push({dn:T-back, st}); } } return out; }   // ใบย้อนหลังจากชีท (ทุกเครื่องเห็นเหมือนกัน) · ช่วงย้ายระบบ: วันที่ชีทยังไม่มี ใช้ใบในเครื่องแทน (QA 6 ธ.ค.)
+    : w => { const out=[]; for(let back=1; back<=14; back++){ const st=csLS.get('ofm_cs_sheet|'+csYmd(T-back)+'|'+w,null); if(st) out.push({dn:T-back, st}); } return out; };
   // รายค้าง = เคยขึ้นใบของ who (ในเครื่องนี้ ≤14 วัน) แต่ยังไม่มีการกดเลย
   const carry = [];
   readSheets(who).forEach(({dn,st})=>st.items.forEach(it=>{
@@ -2484,6 +2524,64 @@ function csCompose(E, who, log, isNewDay){
   }
   return items;
 }
+// ══ ใบโทรกลาง (4 ธ.ค. 69): เก็บใบ + ผลการโทรในชีท ให้ทุกเครื่องเห็นเหมือนกัน · Apps Script: work/2026-12-04/callsheet_shared/CallSheet.gs ══
+// ปลายทางยังเป็นของเดิม (ไม่มี mode=hist/sheets) → csFetchShared คืน null → ใช้ localStorage แบบเดิมทุกอย่าง
+async function csFetchShared(T){
+  const from = csYmd(T-14), to = csYmd(T), since = csYmd(T-45), v = encodeURIComponent(CS_SHEET_VER);
+  const okSheets = d => d && d.sheets && typeof d.sheets==='object' && !Array.isArray(d.sheets) && Object.values(d.sheets).every(Array.isArray);
+  const res = await Promise.all([
+    csJsonp(`mode=hist&since=${since}`, d=>d && Array.isArray(d.rows), 3),
+    ...CS_TEAM.map(w=>csJsonp(`mode=sheets&who=${encodeURIComponent(w)}&from=${from}&to=${to}&v=${v}`, okSheets, 3))
+  ]);
+  if(res.some(x=>!x)) return null;
+  const sheets = {}; CS_TEAM.forEach((w,i)=>{ sheets[w] = res[i+1].sheets; });
+  return {hist:res[0].rows, sheets, pend:{}};
+}
+// ผลที่กด + จำนวนครั้งไม่รับสาย จากชีท (hist) รวมกับที่เพิ่งกดบนเครื่องนี้ (ยังไม่ขึ้นชีท)
+function csSharedCtx(SH){
+  const oc = {}, trH = {};
+  (SH.hist||[]).map(r=>({t:Date.parse(r[0]), n:r[1], s:r[2], w:r[3], o:r[4]})).filter(r=>!isNaN(r.t) && r.n).sort((a,b)=>a.t-b.t)
+    .forEach(r=>{ if(r.o) oc[r.n] = {v:r.o, t:r.t, w:r.w}; if(r.s==='call') (trH[r.n]=trH[r.n]||[]).push(r.t); });
+  const lo = csLS.get('ofm_cs_outcome',{});
+  Object.keys(lo).forEach(n=>{ const x=lo[n]; if(x && x.v && (!oc[n] || x.t>oc[n].t)) oc[n] = {v:x.v, t:x.t, w:x.w}; });
+  const tries = {}; Object.keys(trH).forEach(n=>{ tries[n] = trH[n].slice(); });
+  const lt = csLS.get('ofm_cs_tries',{});
+  Object.keys(lt).forEach(n=>(lt[n]||[]).forEach(ts=>{ if(!(trH[n]||[]).some(h=>Math.abs(h-ts)<300000)) (tries[n]=tries[n]||[]).push(ts); }));   // กันนับซ้ำ: กดบนเครื่องนี้แล้วขึ้นชีทด้วย
+  return {oc, tries, sheets:SH.sheets};
+}
+const csEncItem = it => ({n:it.name, t:it.tier, c:it.carry, f:it.from, r:it.retry, fo:it.follow});
+const csDecItem = it => ({name:it.n, tier:it.t, carry:it.c, from:it.f, retry:it.r, follow:it.fo});
+// ย้ายระบบ: ใบย้อนหลัง ≤14 วันที่อยู่แค่ในเครื่องนี้ ส่งขึ้นชีท (แถวแรกชนะ ชีทไม่เขียนทับ) ให้เครื่องอื่นเห็นรายค้างด้วย · ทำครั้งเดียวต่อคนต่อวัน
+function csMigrateLocal(who, T, SH){
+  const mk = 'ofm_cs_migr|'+csYmd(T)+'|'+who; if(csLS.get(mk,null)) return; csLS.set(mk,1);
+  const have = SH.sheets[who]||{};
+  for(let back=1; back<=14; back++){ const y=csYmd(T-back); if(Array.isArray(have[y])) continue;
+    const st=csLS.get('ofm_cs_sheet|'+y+'|'+who,null); if(!(st && Array.isArray(st.items) && st.items.length)) continue;
+    fetch(CALL_LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({type:'sheet', d:y, who, v:CS_SHEET_VER, items:st.items})}).catch(()=>{}); }
+}
+// ใบของ who วันนี้: มีในชีท → ใช้เลย · ไม่มี → compose แล้ว POST แล้วอ่านซ้ำ 1 ครั้ง (ถ้าเครื่องอื่นบันทึกก่อน จะได้ใบของเครื่องนั้น)
+function csSharedItems(who, T, isNewDay){
+  const SH = CS.shared, ymd = csYmd(T);
+  SH.sheets[who] = SH.sheets[who] || {};
+  if(Array.isArray(SH.sheets[who][ymd])) return Promise.resolve({items:SH.sheets[who][ymd].map(csDecItem), saved:true});
+  if(SH.pend[who]) return SH.pend[who];
+  return SH.pend[who] = (async()=>{
+    csMigrateLocal(who, T, SH);
+    const loc = csLS.get('ofm_cs_sheet|'+ymd+'|'+who, null);   // ย้ายระบบกลางวัน: ใบวันนี้ที่ตรึงในเครื่องแล้ว ใช้ใบเดิม ไม่คำนวณใหม่ (QA 6 ธ.ค.)
+    const items = (loc && loc.v===CS_SHEET_VER && Array.isArray(loc.items)) ? loc.items.map(csDecItem) : csCompose(CS, who, CS.log||{}, isNewDay, csSharedCtx(SH));
+    if(!CS_STATE.usedLog) return {items, saved:false, why:'nolog'};   // โหลดบันทึกการโทรไม่ได้ → ไม่บันทึกใบที่อาจผิดขึ้นชีท
+    try{ await fetch(CALL_LOG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({type:'sheet', d:ymd, who, v:CS_SHEET_VER, items:items.map(csEncItem)})}); }catch(_){}
+    await new Promise(r=>setTimeout(r,1500));
+    const g = await csJsonp(`mode=sheets&who=${encodeURIComponent(who)}&from=${ymd}&to=${ymd}&v=${encodeURIComponent(CS_SHEET_VER)}`,
+      d=>d && d.sheets && typeof d.sheets==='object', 2);
+    const got = g && g.sheets[ymd];
+    if(Array.isArray(got)){ SH.sheets[who][ymd] = got; return {items:got.map(csDecItem), saved:true}; }
+    return {items, saved:false, why:'save'};
+  })();
+}
+
 // ── บรรทัดสินค้าของบิลล่าสุด (เฉพาะรายในใบ · ชื่อสินค้า V + จำนวน AD · ไม่ดึงราคาทุน) ──
 async function csFetchLines(names, curY){
   const out = new Map(); const q = s => s.includes("'") ? (s.includes('"')?null:'"'+s+'"') : "'"+s+"'";
@@ -2568,8 +2666,12 @@ function csRecoHTML(item, lr){
 }
 const CS_OUTCOMES = ['ได้ออเดอร์','นัดวันสั่ง','ขอเช็กของก่อน','ซื้อที่อื่น','ราคาแพง','ยังไม่ต้องใช้'];
 const CS_OUTCOME_LBL = {'ขอเช็กของก่อน':'ขอเช็กของก่อน (ระบบเอากลับมาใน 3 วันทำการ)','ยังไม่ต้องใช้':'ยังไม่ต้องใช้ (ยังมีของ · โทรใหม่ใน 30 วัน)'};
+function csCurOutcome(name){
+  if(CS && CS.shared){ const x = csSharedCtx(CS.shared).oc[name]; return (x && Date.now()-x.t<12*3600e3) ? x.v : ''; }   // ผลจากชีท แสดงเฉพาะที่เพิ่งกด (<12 ชม.) เหมือนที่ส่งไปกับปุ่ม
+  return (csLS.get('ofm_cs_outcome',{})[name]||{}).v||'';
+}
 function csOutcomeSel(name){
-  const cur = (csLS.get('ofm_cs_outcome',{})[name]||{}).v||'';
+  const cur = csCurOutcome(name);
   return `<select onchange="csSetOutcome(this)" data-name="${escHTML(name)}"><option value="">— ผลที่ได้ —</option>${CS_OUTCOMES.map(o=>`<option value="${o}" ${o===cur?'selected':''}>${CS_OUTCOME_LBL[o]||o}</option>`).join('')}</select>`;
 }
 function csSetOutcome(sel){
@@ -2616,16 +2718,18 @@ async function loadTodaySheet(){
     const now = new Date();
     const where0 = `(AN > 0 or AN < 0) and G is not null and G != '' and G != 'ไม่มีชื่อ' and O >= 2025 and ` + RETRY_INTERNAL.map(s=>`not G contains '${s}'`).join(' and ');
     const isPaper = `(V contains 'กระดาษถ่ายเอกสาร' or (V contains 'A4' and V contains 'กระดาษ'))`;
-    const [tm, tp, log] = await Promise.all([
+    const T0 = csDn(now.getFullYear(), now.getMonth()+1, now.getDate());
+    const [tm, tp, log, shared] = await Promise.all([
       gvizD({pre:['G','Y'], mid:['Q'], post:'sum(AN)', where:where0+` and not ${isPaper}`}),
       gvizD({pre:['G'], mid:['Q'], post:'sum(AN)', where:where0+` and ${isPaper}`}),
-      fetchCallLog()
+      fetchCallLog(),
+      csFetchShared(T0).catch(()=>null)   // ใบกลาง: null = ปลายทางยังไม่รองรับ/ตอบไม่ได้ → ใช้ localStorage แบบเดิม
     ]);
     if(log) Object.entries(log).forEach(([k,v])=>{ CALL_META[k]=v; });
     const main = (tm.rows||[]).map(r=>[r.c[0]?.v, r.c[1]?.v||'', r.c[2]?.v, r.c[3]?.v, r.c[4]?.v, r.c[5]?.v, r.c[6]?.v||0]).filter(r=>r[0]&&r[2]&&r[3]&&r[4]);
     const paper = (tp.rows||[]).map(r=>[r.c[0]?.v, r.c[1]?.v, r.c[2]?.v, r.c[3]?.v, r.c[4]?.v, r.c[5]?.v||0]).filter(r=>r[0]&&r[1]&&r[2]&&r[3]);
-    const E = csEngine(main, paper, log||{}, now, csLS.get('ofm_cs_tries',{}));
-    CS = E; CS.log = log; CS.now = now; CS_STATE.usedLog = !!log; CS_STATE.lines = null; CS_STATE.detailFor = null;
+    const E = csEngine(main, paper, log||{}, now, shared ? csSharedCtx(shared).tries : csLS.get('ofm_cs_tries',{}));
+    CS = E; CS.shared = shared; CS.log = log; CS.now = now; CS_STATE.usedLog = !!log; CS_STATE.lines = null; CS_STATE.detailFor = null;
     window.CS_HOLD = E.hold; window.CS_HOLD_SET = new Set(E.hold.map(h=>h.name)); csHideHeld(); try{ renderRFMTable(); renderCustTable(); }catch(_){}   // รายชื่อที่เก็บไว้ไม่โทร — ไม่แสดงในหน้า (ส่งออกได้เฉพาะ ?admin=1)
     const hl = csLS.get('ofm_cs_hold_log',{}); E.hold.forEach(h=>{ const k=h.week+'|'+h.name+'|'+h.cat; if(!hl[k]) hl[k]={...h, on:new Date().toISOString().slice(0,10)}; }); csLS.set('ofm_cs_hold_log',hl);
     msg.textContent = '';
@@ -2633,7 +2737,7 @@ async function loadTodaySheet(){
     CS_STATE.err = e.message||String(e);
     msg.innerHTML = `<span style="color:#dc2626;">❌ โหลดใบโทรไม่ได้: ${escHTML(CS_STATE.err)}</span> <button class="ts-btn" onclick="loadTodaySheet()">ลองใหม่</button>`;
   }finally{ CS_STATE.loading = false; }
-  if(!CS_STATE.err) renderTodaySheet();
+  if(!CS_STATE.err){ renderTodaySheet(); try{ renderDueList(); }catch(_){} }
 }
 async function renderTodaySheet(){
   csWhoButtons();
@@ -2646,11 +2750,20 @@ async function renderTodaySheet(){
   const now = CS.now, dow = now.getDay(), T = CS.T;
   const isNewDay = (dow>=2 && dow<=5 && csIsWorkday(T)) || csYmd(T)===CS_FIRST_DAY;   // อ.–ศ. = ใบใหม่ · ส. 14 พ.ย. 69 = วันเปิดใช้วันแรก ออกใบเต็ม (เจ้าของสั่ง)
   const key = 'ofm_cs_sheet|'+csYmd(T)+'|'+who;
-  const CS_SHEET_VER = '2026-12-03';   // เปลี่ยนเลขนี้เมื่อกติกาแบ่งใบเปลี่ยน → ใบที่ตรึงไว้ด้วยกติกาเก่าจะคำนวณใหม่
+  const seq = ++CS_STATE.rseq;
+  let shNote = '';
   const frozen0 = csLS.get(key,null);
   const frozen = (frozen0 && frozen0.v===CS_SHEET_VER) ? frozen0 : null;
   let items;
-  if(frozen) items = frozen.items.map(it=>({name:it.n, tier:it.t, carry:it.c, from:it.f, retry:it.r, follow:it.fo}));
+  if(CS.shared){
+    msg.textContent = '⏳ กำลังเปิดใบกลาง…';
+    const r = await csSharedItems(who, T, isNewDay);
+    if(seq!==CS_STATE.rseq) return;   // เลือกชื่ออื่นระหว่างรอ
+    items = r.items;
+    shNote = r.saved ? '<span style="color:#16a34a;">✓ ใบกลาง — ทุกเครื่องเห็นใบเดียวกัน</span> '
+                     : (r.why==='nolog' ? '' : '<span style="color:#b45309;">⚠️ บันทึกใบขึ้นชีทไม่สำเร็จ — ใบนี้ใช้ในเครื่องนี้เท่านั้น (กด 🔄 โหลดใหม่)</span> ');
+  }
+  else if(frozen) items = frozen.items.map(it=>({name:it.n, tier:it.t, carry:it.c, from:it.f, retry:it.r, follow:it.fo}));
   else{
     items = csCompose(CS, who, CS.log||{}, isNewDay);
     if(CS_STATE.usedLog) csLS.set(key, {v:CS_SHEET_VER, items: items.map(it=>({n:it.name,t:it.tier,c:it.carry,f:it.from,r:it.retry,fo:it.follow}))});   // ตรึงใบวันนี้ (เฉพาะตอนมีบันทึกการโทรครบ)
@@ -2660,14 +2773,17 @@ async function renderTodaySheet(){
   const dateTxt = `${['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][dow]} ${now.getDate()} ${THAI_MO[now.getMonth()]} ${now.getFullYear()+543}`;
   head.textContent = `📞 ใบโทรวันนี้ ของ ${who} — วันนี้ ${items.length} ราย · ค้าง ${nCarry} ราย`;
   sub.textContent = `OfficeMate Plus+ สาขาสระบุรี · ${dateTxt}` + (isNewDay?'':' · วันนี้ไม่มีใบใหม่ แสดงเฉพาะรายค้าง');
-  msg.innerHTML = (CS_STATE.usedLog?'':'<span style="color:#b45309;">⚠️ โหลดบันทึกการโทรไม่ได้ — ใบนี้อาจรวมรายที่คุยแล้ว และยังไม่ตรึงใบ</span> ') + (items.length?'':'— วันนี้ไม่มีรายที่ต้องโทร —');
+  if(!CS.shared) shNote = '<span style="color:#b45309;font-size:11px;">ℹ️ ใบนี้เก็บในเครื่องนี้เท่านั้น (ระบบใบกลางยังไม่พร้อม)</span> ';
+  msg.innerHTML = shNote + (CS_STATE.usedLog?'':'<span style="color:#b45309;">⚠️ โหลดบันทึกการโทรไม่ได้ — ใบนี้อาจรวมรายที่คุยแล้ว และยังไม่ตรึงใบ</span> ') + (items.length?'':'— วันนี้ไม่มีรายที่ต้องโทร —');
   const sig = who+'|'+items.map(i=>i.name).join('\u0001');
   if(CS_STATE.detailFor !== sig){
     renderRows(items, null);
     try{ CS_STATE.lines = await csFetchLines(items.map(i=>i.name), CS.curY); CS_STATE.detailFor = sig; }
     catch(e){ CS_STATE.lines = new Map(); msg.innerHTML += ' <span style="color:#b45309;">โหลดรายการสินค้าไม่ได้: '+escHTML(e.message)+'</span>'; }
+    if(seq!==CS_STATE.rseq) return;
   }
   renderRows(items, CS_STATE.lines);
+  try{ renderDueList(); }catch(_){}
 }
 function csSayLine(it){
   // ตัดคำทักทาย "สวัสดีค่ะ <ชื่อ> จาก OfficeMate สระบุรีนะคะ" ออก แสดงประโยคเนื้อหาแรก (ถ้าสั้นเกินไปต่อประโยคถัดไป) — แสดงผลอย่างเดียว
@@ -2741,6 +2857,111 @@ function renderRows(items, linesMap){
   renderCallBtns();
 }
 
+// ══ 🗓 ลูกค้าถึงรอบซื้อ (ทั้งหมด) + รอบรายสินค้า กระดาษ/หมึก (4 ธ.ค. 69 · เจ้าของสั่ง) ═══════════════════════════════
+// ใช้ผล csEngine เดิมโดยตรง (CS.cands · tiers[5]=ถึงรอบ · tiers[6]=เลยรอบนาน) ไม่มีเกณฑ์ใหม่ · กรองด้วย csExcluded (เก็บไว้ไม่โทร/ควบคุม/รอคิว) เหมือนใบโทร
+// ไม่ใช้คอลัมน์ต้นทุน/กำไร · บัญชีภายในถูกตัดตั้งแต่ query ของ engine (RETRY_INTERNAL)
+let CS_DUE = {filter:'', prod:new Map(), prodState:'idle'};   // prod: ชื่อ → {state:'ok'|'few'|'none', items:[…]}
+const CS_DUE_CATS = ['หมึก-IT','ของใช้สำนักงาน','กระดาษ','ของใช้ HYGIENE&FMCG'];
+const csDueCatLbl = c => c==='หมึก-IT' ? 'หมึก-ไอที' : (CS_CATNAME[c]||c);
+function csDueRows(){
+  const out = [];
+  if(!CS) return out;
+  CS.cands.forEach(r=>{
+    const x = r.tiers[5] || r.tiers[6]; if(!x) return;
+    if(csExcluded(r.name)) return;
+    out.push({name:r.name, cat:x.cat, kind:x.kind, dsl:x.dsl, gap:x.gap, ratio:x.ratio, amt:x.amt});
+  });
+  return out.sort((a,b)=>a.kind-b.kind || (a.kind===5 ? b.ratio-a.ratio : a.ratio-b.ratio) || a.name.localeCompare(b.name,'th'));   // เจ้าของเลือก 10 ธ.ค.: ถึงรอบก่อน (ใกล้เลยรอบขึ้นก่อน) แล้วเลยรอบนาน (เพิ่งเลยขึ้นก่อน)
+}
+function csDueInSheets(){   // ชื่อ → [คนที่มีรายนี้ในใบวันนี้] · all = รู้ใบครบทั้ง 3 คน
+  const T = CS.T, ymd = csYmd(T), m = new Map(); let known = 0;
+  CS_TEAM.forEach(w=>{
+    let arr = null;
+    if(CS.shared){ const a = (CS.shared.sheets[w]||{})[ymd]; if(Array.isArray(a)) arr = a; }
+    else { const st = csLS.get('ofm_cs_sheet|'+ymd+'|'+w, null); if(st && st.v===CS_SHEET_VER && Array.isArray(st.items)) arr = st.items; }
+    if(!arr) return; known++;
+    arr.forEach(it=>{ if(csExcluded(it.n)) return; if(!m.has(it.n)) m.set(it.n,[]); m.get(it.n).push(w); });
+  });
+  return {m, all: known===CS_TEAM.length};
+}
+function csDueProdHTML(r){
+  if(r.cat!=='กระดาษ' && r.cat!=='หมึก-IT') return '<span style="color:#94a3b8;">—</span>';
+  if(CS_DUE.prodState==='loading' || CS_DUE.prodState==='idle') return '<span style="color:#94a3b8;">กำลังโหลด…</span>';
+  if(CS_DUE.prodState==='err') return '<span style="color:#b45309;">โหลดรายสินค้าไม่ได้</span>';
+  const p = CS_DUE.prod.get(r.name);
+  if(!p || p.state==='few') return '<span style="color:#64748b;">ยังคิดรายสินค้าไม่ได้ (ซื้อน้อยครั้ง)</span>';
+  if(p.state==='none') return '<span style="color:#64748b;">สินค้าประจำยังไม่ถึงรอบ</span>';
+  return p.items.map(i=>`<div>• ${escHTML(i.v)} — ซื้อล่าสุด ${i.dsl} วัน · ปกติ ~${i.gap} วัน · <b style="color:${i.ratio>2?'#9d174d':'#166534'};">${i.ratio>2?'เลยรอบ':'ถึงรอบ'}</b></div>`).join('');
+}
+function renderDueList(){
+  const el = document.getElementById('due-body'); if(!el) return;
+  const sum = document.getElementById('due-sum'), sel = document.getElementById('due-filter');
+  if(!CS){ return; }
+  const all = csDueRows(), n5 = all.filter(r=>r.kind===5).length, n6 = all.length-n5;
+  window.CS_DUE_STATS = {total:all.length, due:n5, over:n6, byCat:Object.fromEntries(CS_DUE_CATS.map(c=>[c,[all.filter(r=>r.cat===c&&r.kind===5).length, all.filter(r=>r.cat===c&&r.kind===6).length]]))};
+  const rows = CS_DUE.filter ? all.filter(r=>r.cat===CS_DUE.filter) : all;
+  const cc = c => all.filter(r=>r.cat===c).length;
+  if(sel){ sel.innerHTML = `<option value="">ทั้งหมด (${all.length})</option>` + CS_DUE_CATS.map(c=>`<option value="${c}" ${CS_DUE.filter===c?'selected':''}>${csDueCatLbl(c)} (${cc(c)})</option>`).join(''); }
+  sum.textContent = `ถึงรอบ ${n5} ราย · เลยรอบนาน ${n6} ราย · รวม ${all.length} ราย` + (CS_DUE.filter ? ` — กำลังดู ${csDueCatLbl(CS_DUE.filter)} ${rows.length} ราย` : '');
+  const sh = csDueInSheets();
+  el.innerHTML = rows.map((r,i)=>{
+    const w = sh.m.get(r.name);
+    return `<tr>
+      <td>${i+1}</td>
+      <td style="font-weight:700;">${escHTML(r.name)}${csIsGov(r.name)?' <span class="ts-chip ts-t2">🏛 ราชการ</span>':''}</td>
+      <td>${escHTML(csDueCatLbl(r.cat))}</td>
+      <td style="text-align:right;">${r.dsl} วันก่อน</td>
+      <td style="text-align:right;">~${r.gap} วัน</td>
+      <td><span class="ts-chip ${r.kind===5?'ts-t5':'ts-t6'}">${r.kind===5?'ถึงรอบ':'เลยรอบนาน'}</span></td>
+      <td>${w ? escHTML(w.join(', ')) : (sh.all ? '<span style="color:#94a3b8;">ไม่อยู่ในใบ</span>' : '<span style="color:#94a3b8;">—</span>')}</td>
+      <td style="font-size:11px;line-height:1.5;">${csDueProdHTML(r)}</td></tr>`; }).join('') || '<tr><td colspan="8" style="color:#64748b;padding:12px;">— ไม่มีรายการ —</td></tr>';
+}
+function csDueSetFilter(v){ CS_DUE.filter = v; renderDueList(); }
+// รอบรายสินค้า (กระดาษ + หมึก-IT เท่านั้น) · เกณฑ์เดียวกับหมวด: ≥3 วันต่างกัน · ยอดรวม ≥฿500 · รอบ (ค่ากลางระยะห่าง) ≥21 วัน · ถึงรอบ 100–200% เลยรอบ >200% (≤365 วัน) · ไม่นับถ้าเพิ่งซื้อ ≤5 วันทำการ
+async function loadDueProducts(){
+  if(!CS) return;
+  const names = [...new Set(csDueRows().filter(r=>r.cat==='กระดาษ'||r.cat==='หมึก-IT').map(r=>r.name))];
+  CS_DUE.prod = new Map(); CS_DUE.prodState = 'loading'; renderDueList();
+  const T = CS.T, q = s => s.includes("'") ? (s.includes('"')?null:'"'+s+'"') : "'"+s+"'";
+  const ok = names.map(q).filter(Boolean), chunks = []; for(let i=0;i<ok.length;i+=5) chunks.push(ok.slice(i,i+5));
+  const lines = new Map();   // ชื่อ → Map(สินค้า → {cat, day:Map(dn→฿)})
+  try{
+    await Promise.all(chunks.map(async ch=>{
+      const t = await gvizD({ pre:['G','Y','V'], mid:['Q'], post:'sum(AN)',
+        where:`AN > 0 and O >= 2025 and (${ch.map(x=>'G = '+x).join(' or ')})` });
+      (t.rows||[]).forEach(r=>{
+        const g=r.c[0]?.v, y=r.c[1]?.v, v=r.c[2]?.v, yy=r.c[3]?.v, m=r.c[4]?.v, k=r.c[5]?.v, an=r.c[7]?.v||0;
+        if(!g||!v||!yy||!m||!k||m>12||k>31) return;
+        const d = csDn(yy,m,k); if(d>T) return;
+        const cat = csLineCat(y,v); if(cat!=='กระดาษ' && cat!=='หมึก-IT') return;
+        if(!lines.has(g)) lines.set(g,new Map());
+        const pm = lines.get(g); let o = pm.get(v); if(!o){ o={cat, day:new Map()}; pm.set(v,o); }
+        o.day.set(d,(o.day.get(d)||0)+an);
+      });
+    }));
+    csDueRows().forEach(r=>{
+      if(r.cat!=='กระดาษ' && r.cat!=='หมึก-IT') return;
+      const pm = lines.get(r.name), res = []; let qual = 0;
+      if(pm) pm.forEach((o,v)=>{
+        if(o.cat!==r.cat) return;
+        const days = [...o.day.keys()].sort((a,b)=>a-b);
+        if(days.length<3) return;
+        const tot = [...o.day.values()].reduce((a,b)=>a+b,0); if(tot<500) return;
+        const gs = []; for(let i=1;i<days.length;i++) gs.push(days[i]-days[i-1]);
+        const gap = csMed(gs); if(gap<21) return;
+        qual++;
+        const last = days[days.length-1], dsl = T-last, ratio = dsl/gap;
+        if(csWorkdaysAfter(last,T)<=5 || ratio<1 || dsl>365) return;
+        res.push({v, dsl, gap:Math.round(gap), ratio, tot});
+      });
+      res.sort((a,b)=>b.tot-a.tot);
+      CS_DUE.prod.set(r.name, !qual ? {state:'few', items:[]} : (res.length ? {state:'ok', items:res.slice(0,3)} : {state:'none', items:[]}));
+    });
+    CS_DUE.prodState = 'ok';
+  }catch(e){ CS_DUE.prodState = 'err'; CS_DUE.err = e.message||String(e); }
+  renderDueList();
+}
+
 // ── INIT ─────────────────────────────────────────────────────────────────────
 renderB2B();
 renderNewCust();
@@ -2751,6 +2972,7 @@ renderCustTable();
 loadData().finally(()=>{
   // ใบโทรวันนี้ (ส่วนบนสุด) ไปก่อน แล้วค่อยโหลดส่วนอื่น — กัน gviz แย่งกันจนช้า
   loadTodaySheet().catch(()=>{}).finally(()=>{
+  try{ renderDueList(); loadDueProducts(); }catch(_){}   // หน้ารวมถึงรอบ + รอบรายสินค้า (ไม่บล็อกตารางหลัก)
   loadRFM();    // ← Live RFM from Google Sheets
   loadCallSheet().then(loadRetry);  // ← ใบโทรพร้อมพิมพ์ (ลูกค้าประจำที่เดือนนี้ยังไม่ซื้อ)
   loadBulkPaper();  // ← ลูกค้ากระดาษยกลัง ตามรอบ 90 วัน
