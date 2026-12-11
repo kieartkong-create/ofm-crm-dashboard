@@ -95,10 +95,22 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
 #duelist .ts-chip{display:inline-block;font-size:10px;font-weight:700;border-radius:10px;padding:1px 8px;background:#e2e8f0;color:#334155;} #duelist .ts-t2{background:#e0e7ff;color:#3730a3;} #duelist .ts-t5{background:#dcfce7;color:#166534;} #duelist .ts-t6{background:#fce7f3;color:#9d174d;}
 #todaysheet .ts-box{display:inline-block;width:13px;height:13px;border:1.5px solid #94a3b8;border-radius:3px;margin-right:5px;vertical-align:-2px;}
 #todaysheet .ts-done{opacity:.55;}
+.cust-link{cursor:pointer;border-bottom:1px dotted #0f766e;color:#0f172a;}
+.cust-link:hover{color:#0f766e;}
+#cp-ov{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;overflow-y:auto;padding:12px;}
+#cp-panel{background:#fff;border-radius:12px;max-width:780px;width:100%;margin:0 auto;padding:14px 16px;box-sizing:border-box;font-size:13px;color:#0f172a;}
+#cp-panel h4{margin:14px 0 6px;font-size:14px;color:#0f766e;}
+#cp-panel .cp-box{flex:1 1 120px;background:#f1f5f9;border-radius:8px;padding:8px 10px;}
+#cp-panel .cp-box b{display:block;font-size:17px;}
+#cp-panel .cp-box span{font-size:11px;color:#64748b;}
+#cp-panel .cp-rec{border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;margin-bottom:6px;}
+#cp-panel .cp-script{background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:8px 10px;line-height:1.7;}
 .print-only{display:none;}
 @media print{
+  #cp-ov{position:absolute !important;inset:auto !important;left:0;top:0;overflow:visible !important;background:none !important;padding:0 !important;}
+  #cp-panel{max-height:none !important;overflow:visible !important;border-radius:0 !important;}
   th.print-only,td.print-only{display:table-cell !important;} div.print-only{display:block !important;}
-  #todaysheet th,#duelist th{background:#0f766e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  #todaysheet th,#duelist th,#growthcard th{background:#0f766e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   body *{visibility:hidden;}
   .print-target,.print-target *{visibility:visible;}
   .print-target{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;box-shadow:none;border:none;}
@@ -204,6 +216,35 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
       <th style="width:8%;">ปกติซื้อทุก</th><th style="width:8%;">สถานะ</th><th style="width:9%;">ในใบของใคร</th><th style="width:33%;">สินค้าที่ถึงรอบ</th></tr></thead>
       <tbody id="due-body"><tr><td colspan="8" style="color:#64748b;padding:12px;">กำลังโหลด…</td></tr></tbody></table>
   </div>
+
+  <!-- ── 📈 ลูกค้าโต/ตก ปี 2569 (11 ธ.ค. 69) · โหลดทีหลังตารางหลัก ────────────────── -->
+  <div class="card" id="growthcard" style="padding:14px;margin-bottom:24px;">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+      <span style="font-size:16px;font-weight:700;color:#0f172a;">📈 ลูกค้าโต/ลด ปี 2569</span>
+      <span id="gr-sum" style="font-size:12px;font-weight:700;color:#0f766e;">กำลังโหลด…</span>
+      <span class="no-print" style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <select id="gr-filter" onchange="grSetFilter(this.value)" style="font-size:12px;padding:3px 6px;"><option value="">ทุกกลุ่ม</option></select>
+        <input id="gr-search" type="search" placeholder="ค้นชื่อลูกค้า" oninput="grSetSearch(this.value)" style="font-size:12px;padding:3px 6px;width:150px;">
+        <button class="ts-btn" style="margin:0;" onclick="printSection('growthcard')">🖨 พิมพ์หน้านี้</button>
+      </span>
+    </div>
+    <div id="gr-cum" style="margin-bottom:8px;"></div>
+    <div id="gr-groups" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:11px;"></div>
+    <div id="gr-note" style="font-size:11px;color:#475569;margin-bottom:8px;">โต/ลด = เทียบ <b>1 ก.พ. – วันล่าสุดในข้อมูล</b> ของปี 2569 กับช่วงเดียวกันของปี 2568 · ปี 2568 ไม่มีข้อมูล ม.ค. จึงเทียบตั้งแต่ ก.พ. ทั้งสองฝั่ง (ยอดสะสม 2569 รวม ม.ค. แล้ว) · ยอดขายสุทธิไม่รวม VAT รวมคืนสินค้า · ตัดแถววางซ้ำด้วยกฎเดียวกับ KPI · ไม่รวมบัญชีภายใน · กดหัวคอลัมน์เพื่อเรียง</div>
+    <table><thead><tr>
+      <th style="width:4%;">#</th><th style="width:28%;cursor:pointer;" onclick="grSort('name')">ลูกค้า</th>
+      <th style="width:13%;text-align:right;cursor:pointer;" onclick="grSort('cum')">สะสม 2569 (฿)</th>
+      <th style="width:12%;text-align:right;cursor:pointer;" onclick="grSort('cur')">ก.พ.–ล่าสุด 69 (฿)</th>
+      <th style="width:12%;text-align:right;cursor:pointer;" onclick="grSort('prev')">ช่วงเดียวกัน 68 (฿)</th>
+      <th style="width:11%;text-align:right;cursor:pointer;" onclick="grSort('chg')">เปลี่ยน (฿) <span id="gr-arrow"></span></th>
+      <th style="width:7%;text-align:right;cursor:pointer;" onclick="grSort('pct')">%</th>
+      <th style="width:7%;text-align:center;cursor:pointer;" onclick="grSort('mo')">เดือนที่ซื้อ</th>
+      <th style="width:8%;cursor:pointer;" onclick="grSort('st')">สถานะ</th></tr></thead>
+      <tbody id="gr-body"><tr><td colspan="9" style="color:#64748b;padding:12px;">กำลังโหลด…</td></tr></tbody></table>
+  </div>
+
+  <!-- ── 👤 ป๊อปอัปลูกค้า (openCustPop) ── -->
+  <div id="cp-ov" onclick="if(event.target===this)closeCustPop()"><div id="cp-panel"></div></div>
 
   <!-- Period Selector -->
   <div class="card" style="margin-bottom:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -2734,7 +2775,7 @@ async function loadTodaySheet(){
     const paper = (tp.rows||[]).map(r=>[r.c[0]?.v, r.c[1]?.v, r.c[2]?.v, r.c[3]?.v, r.c[4]?.v, r.c[5]?.v||0]).filter(r=>r[0]&&r[1]&&r[2]&&r[3]);
     const E = csEngine(main, paper, log||{}, now, shared ? csSharedCtx(shared).tries : csLS.get('ofm_cs_tries',{}));
     CS = E; CS.shared = shared; CS.log = log; CS.now = now; CS_STATE.usedLog = !!log; CS_STATE.lines = null; CS_STATE.detailFor = null;
-    window.CS_HOLD = E.hold; window.CS_HOLD_SET = new Set(E.hold.map(h=>h.name)); csHideHeld(); try{ renderRFMTable(); renderCustTable(); }catch(_){}   // รายชื่อที่เก็บไว้ไม่โทร — ไม่แสดงในหน้า (ส่งออกได้เฉพาะ ?admin=1)
+    window.CS_HOLD = E.hold; window.CS_HOLD_SET = new Set(E.hold.map(h=>h.name)); csHideHeld(); try{ renderRFMTable(); renderCustTable(); }catch(_){} try{ if(typeof GR!=='undefined' && GR.state==='ok') renderGrowth(); }catch(_){}   // รายชื่อที่เก็บไว้ไม่โทร — ไม่แสดงในหน้า (ส่งออกได้เฉพาะ ?admin=1)
     const hl = csLS.get('ofm_cs_hold_log',{}); E.hold.forEach(h=>{ const k=h.week+'|'+h.name+'|'+h.cat; if(!hl[k]) hl[k]={...h, on:new Date().toISOString().slice(0,10)}; }); csLS.set('ofm_cs_hold_log',hl);
     msg.textContent = '';
   }catch(e){
@@ -2843,7 +2884,7 @@ function renderRows(items, linesMap){
     const say = csSayLine(it);
     return `<tr data-name="${escHTML(it.name)}">
       <td style="font-weight:700;">${i+1}</td>
-      <td><div class="cs-name" style="font-size:15px;">${escHTML(it.name)} <span class="ts-chip ts-t${it.tier}">${it.follow?'นัดเช็กของ':CS_TIER_SHORT[it.tier]}</span></div>
+      <td><div class="cs-name" style="font-size:15px;"><span class="cust-link" data-n="${escHTML(it.name)}" data-src="sheet">${escHTML(it.name)}</span> <span class="ts-chip ts-t${it.tier}">${it.follow?'นัดเช็กของ':CS_TIER_SHORT[it.tier]}</span></div>
           <div style="font-size:12px;color:#334155;margin-top:2px;">${escHTML(csReasonShort(it))}</div>
           ${csCycleLine(it)?`<div style="font-size:12px;color:#7c3aed;margin-top:2px;">🗓 ${escHTML(csCycleLine(it))}</div>`:''}
           <div style="font-size:12px;color:#0f766e;margin-top:2px;">พูด: ${escHTML(say)}</div>
@@ -2912,7 +2953,7 @@ function renderDueList(){
     const w = sh.m.get(r.name);
     return `<tr>
       <td>${i+1}</td>
-      <td style="font-weight:700;">${escHTML(r.name)}${csIsGov(r.name)?' <span class="ts-chip ts-t2">🏛 ราชการ</span>':''}</td>
+      <td style="font-weight:700;"><span class="cust-link" data-n="${escHTML(r.name)}">${escHTML(r.name)}</span>${csIsGov(r.name)?' <span class="ts-chip ts-t2">🏛 ราชการ</span>':''}</td>
       <td>${escHTML(csDueCatLbl(r.cat))}</td>
       <td style="text-align:right;">${r.dsl} วันก่อน</td>
       <td style="text-align:right;">~${r.gap} วัน</td>
@@ -2966,6 +3007,304 @@ async function loadDueProducts(){
   renderDueList();
 }
 
+// ══ 📈 ลูกค้าโต/ตก ปี 2569 (11 ธ.ค. 69 · เจ้าของสั่ง) ═══════════════════════════════
+// ตัดแถวซ้ำด้วยโค้ดชุดเดียวกับ kpiDedupLoad/ddAllLoad (ดึง 14 คอลัมน์ + count(AN) · วันที่ซ้ำ ≥20% เก็บ ceil(n/2) · แก้ BAD_DATE_FIX)
+// วันที่ใช้ O/M/K เท่านั้น · ยอด = AN รวมคืนสินค้า · ชื่อ = G · ตัดบัญชีภายใน RETRY_INTERNAL + ไม่มีชื่อ · ไม่ใช้ต้นทุน/กำไร (AU/AV/AX)
+// ชื่อสะกดต่างของรายเดียวกัน (growth_check name_variant_of) → รวมเป็นรายเดียว
+const GR_VARS = {'บริษัท ไทล์เมนท์ (ประเทศไทย) คอร์ปอเรชั่น จำกัด':['บริษัท ไทล์แมนท์ (ประเทศไทย) คอร์ปอเรชั่น จำกัด'],
+  'บริษัท เดอะวัน โกลบอล ซัพพลาย จำกัด':['บริษัท เดอะ วัน โกลบอล ซัพพลาย จำกัด'],'บริษัท สระบุรีก้าวไกล จำกัด':['บริษัท สระบุรี ก้าวไกล จำกัด']};
+const GR_ALIAS = {}; Object.keys(GR_VARS).forEach(c=>GR_VARS[c].forEach(v=>GR_ALIAS[v]=c));
+const GR = {rows:[], filter:'', q:'', key:'chg', dir:-1, state:'idle', last:null};
+const GR_ST = ['โต','คงที่','ลด','หยุดซื้อ','ใหม่'];
+const GR_STCOL = {'โต':['#dcfce7','#166534'],'คงที่':['#e2e8f0','#334155'],'ลด':['#fee2e2','#991b1b'],'หยุดซื้อ':['#fef3c7','#92400e'],'ใหม่':['#dbeafe','#1e40af']};
+async function growthLoad() {
+  if (GR.state==='loading') return; GR.state='loading';
+  const sum = document.getElementById('gr-sum'), body = document.getElementById('gr-body');
+  try {
+    const now = new Date(), cY = now.getFullYear(), cM = now.getMonth()+1, cD = now.getDate();
+    const cols = 'O,M,K,G,Q,S,V,Y,AD,AE,AM,AN,H,I';
+    const bad = new Set(BAD_DATE_FIX.bills), fx = BAD_DATE_FIX.date;
+    const t = await gvizFetch(`select ${cols}, count(AN) where O >= 2025 group by ${cols}`);
+    const rows = [];
+    for (const r of (t.rows||[])) {
+      const c = r.c.map(x=>x ? x.v : null);
+      const n = c[14] || 0; let yy=c[0], mm=c[1], kk=c[2];
+      if (bad.has(c[4])) { yy=fx.y; mm=fx.m; kk=fx.d; }
+      if (yy==null||mm==null||kk==null||mm>12||kk>31) continue;
+      if (yy>cY || (yy===cY && (mm>cM || (mm===cM && kk>cD)))) continue;
+      rows.push({y:yy, m:mm, k:kk, g:c[3], an:c[11]||0, n});
+    }
+    if (!rows.length) throw new Error('no rows');
+    const day = new Map();
+    rows.forEach(r=>{ const d=r.y+'_'+r.m+'_'+r.k; if(!(r.n>0)) return; const o=day.get(d)||{tot:0,dup:0}; o.tot+=r.n; o.dup+=r.n-1; day.set(d,o); });
+    // วันล่าสุดในข้อมูลปี 2569 (วันที่มียอดจริง)
+    let LM=0, LK=0;
+    rows.forEach(r=>{ if(r.y===2026 && r.n>0 && r.an!==0 && (r.m>LM || (r.m===LM && r.k>LK))){ LM=r.m; LK=r.k; } });
+    if (!LM) throw new Error('ไม่พบข้อมูลปี 2569');
+    GR.day = day;
+    const cust = new Map();
+    rows.forEach(r=>{
+      if(!(r.n>0)) return;
+      let name = (r.g==null ? '' : String(r.g)).trim(); name = GR_ALIAS[name]||name;
+      if(!name || name==='ไม่มีชื่อ' || RETRY_INTERNAL.some(s=>name.includes(s))) return;
+      const d=day.get(r.y+'_'+r.m+'_'+r.k), isDup = d.tot>=2 && d.dup/d.tot>=0.2;
+      const kept = isDup ? Math.ceil(r.n/2) : r.n, v = kept*r.an;
+      let o = cust.get(name); if(!o){ o={name, cum:0, cur:0, prev:0, prev68:0, mm:new Map(), m26:Array(13).fill(0), m25:Array(13).fill(0)}; cust.set(name,o); }
+      if (r.y===2026) {
+        o.cum += v; o.mm.set(r.m,(o.mm.get(r.m)||0)+v); o.m26[r.m] += v;
+        if (r.m>=2) o.cur += v;
+      } else if (r.y===2025) {
+        o.prev68 += v; o.m25[r.m] += v;
+        if (r.m>=2 && (r.m<LM || (r.m===LM && r.k<=LK))) o.prev += v;
+      }
+    });
+    const out = [];
+    cust.forEach(o=>{
+      const nm = [...o.mm.values()].filter(x=>Math.abs(x)>0.005).length;
+      const cum = Math.abs(o.cum)>0.005 ? o.cum : 0, prev68 = Math.abs(o.prev68)>0.005 ? o.prev68 : 0;
+      if (!cum && !prev68) return;
+      const chg = o.cur - o.prev, pct = Math.abs(o.prev)>0.005 ? chg/Math.abs(o.prev)*100 : null;
+      let st;
+      if (!cum) st='หยุดซื้อ';
+      else if (!(Math.abs(o.prev)>0.005)) st='ใหม่';
+      else st = pct>20 ? 'โต' : (pct<-20 ? 'ลด' : 'คงที่');
+      out.push({name:o.name, cum, cur:o.cur, prev:o.prev, chg, pct, mo:nm, st, m26:o.m26, m25:o.m25});
+    });
+    GR.rows = out; GR.last = {m:LM, k:LK}; GR.state = 'ok';
+  } catch (e) {
+    GR.state = 'err'; console.warn('growthLoad', e);
+    if (sum) sum.innerHTML = `<span style="color:#dc2626;">❌ โหลดไม่ได้: ${escHTML(e.message||String(e))}</span> <button class="ts-btn" onclick="growthLoad()">ลองใหม่</button>`;
+    if (body) body.innerHTML = '';
+    return;
+  }
+  renderGrowth();
+}
+function grSetFilter(v){ GR.filter=v; renderGrowth(); }
+function grSetSearch(v){ GR.q=v.trim(); renderGrowth(); }
+function grSort(k){ if(GR.key===k) GR.dir=-GR.dir; else { GR.key=k; GR.dir = k==='name'||k==='st' ? 1 : -1; } renderGrowth(); }
+function renderGrowth(){
+  const body = document.getElementById('gr-body'); if(!body || GR.state!=='ok') return;
+  const fmt = n => Math.round(n).toLocaleString();
+  const sgn = n => (n>0?'+':'')+fmt(n);
+  const thm = ['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  GR.rows.forEach(r=>{ r.hide = !!(isControl(r.name) || isWaitQueue(r.name) || isHeld(r.name)); });   // กลุ่มทดลอง/เก็บไว้ไม่โทร: นับยอดรวมแต่ไม่แสดงชื่อ
+  const all = GR.rows;
+  const grp = GR_ST.map(s=>{ const a=all.filter(r=>r.st===s); return {s, n:a.length, cum:a.reduce((x,r)=>x+r.cum,0), chg:a.reduce((x,r)=>x+r.chg,0)}; });
+  document.getElementById('gr-sum').textContent = `ลูกค้า ${all.length} ราย · ข้อมูลถึง ${GR.last.k} ${thm[GR.last.m]} 69 · สะสม 2569 ฿${fmt(all.reduce((x,r)=>x+r.cum,0))}`;
+  document.getElementById('gr-groups').innerHTML = grp.map(g=>`<span style="background:${GR_STCOL[g.s][0]};color:${GR_STCOL[g.s][1]};border-radius:10px;padding:2px 10px;font-weight:700;">${g.s} ${g.n} ราย · สะสม ฿${fmt(g.cum)} · เปลี่ยน ฿${sgn(g.chg)}</span>`).join('');
+  const sel = document.getElementById('gr-filter');
+  if (sel) sel.innerHTML = '<option value="">ทุกกลุ่ม ('+all.length+')</option>' + grp.map(g=>`<option value="${g.s}" ${GR.filter===g.s?'selected':''}>${g.s} (${g.n})</option>`).join('');
+  let rows = all.filter(r=>(!GR.filter || r.st===GR.filter) && (!GR.q || (!r.hide && r.name.includes(GR.q))));
+  const k = GR.key, d = GR.dir;
+  rows = rows.slice().sort((a,b)=>{
+    let x=a[k], y=b[k];
+    if (k==='st') { x=GR_ST.indexOf(x); y=GR_ST.indexOf(y); }
+    if (k==='pct') { x = x==null ? -Infinity : x; y = y==null ? -Infinity : y; }
+    if (k==='name') return d*String(x).localeCompare(String(y),'th');
+    return d*((x>y)-(x<y)) || a.name.localeCompare(b.name,'th');
+  });
+  const gc = document.getElementById('gr-cum');
+  if (gc) { const a69=Array(13).fill(0), a68=Array(13).fill(0); rows.forEach(r=>{ for(let i=1;i<=12;i++){ a69[i]+=r.m26[i]; a68[i]+=r.m25[i]; } }); gc.innerHTML = '<div style="font-size:12px;font-weight:700;color:#334155;">สะสมรายเดือน ก.พ.–ธ.ค. · '+(GR.filter||'ทุกกลุ่ม')+(GR.q?' · ค้น “'+escHTML(GR.q)+'”':'')+' ('+rows.length+' ราย)</div>'+cumChartHTML(a69,a68,GR.last.m,GR.last.k); }
+  const ar = document.getElementById('gr-arrow'); if(ar) ar.textContent = k==='chg' ? (d<0?'▼':'▲') : '';
+  body.innerHTML = rows.map((r,i)=>{
+    const c = GR_STCOL[r.st], col = r.chg>0 ? '#166534' : (r.chg<0 ? '#991b1b' : '#334155');
+    return `<tr><td>${i+1}</td><td style="font-weight:700;">${r.hide?'<span style="color:#64748b;font-weight:400;">(ไม่แสดงชื่อ)</span>':`<span class="cust-link" data-n="${escHTML(r.name)}">${escHTML(r.name)}</span>`}</td>
+      <td style="text-align:right;">${fmt(r.cum)}</td><td style="text-align:right;">${fmt(r.cur)}</td><td style="text-align:right;">${fmt(r.prev)}</td>
+      <td style="text-align:right;font-weight:700;color:${col};">${sgn(r.chg)}</td>
+      <td style="text-align:right;color:${col};">${r.pct==null?'—':(r.pct>0?'+':'')+r.pct.toFixed(0)+'%'}</td>
+      <td style="text-align:center;">${r.mo}/12</td>
+      <td><span class="ts-chip" style="background:${c[0]};color:${c[1]};display:inline-block;font-size:10px;font-weight:700;border-radius:10px;padding:1px 8px;">${r.st}</span></td></tr>`; }).join('') || '<tr><td colspan="9" style="color:#64748b;padding:12px;">— ไม่มีรายการ —</td></tr>';
+}
+
+// ══ 👤 ป๊อปอัปลูกค้า — คลิกชื่อในใบโทร / ถึงรอบ / โต-ตก (11 ธ.ค. 69 · เจ้าของอนุมัติแบบ) ═════════
+// ดึงสดต่อ 1 ราย (cache ต่อชื่อ) · ใช้ 14 คอลัมน์เดียวกับ kpiDedupLoad เพื่อให้แถวซ้ำตรงกัน (ไม่มี AU/AV/AX/ต้นทุน/กำไร)
+// ธงวันซ้ำ (≥20% ของแถวทั้งร้านในวันนั้น) มาจาก GR.day ของการ์ดโต/ตก — ต้องรอการ์ดโหลดก่อน
+const CP_CACHE = new Map();
+const CP_CAT_TH = {'PAPER':'กระดาษ','IT':'IT','OFFICE SUPPLIES':'ออฟฟิศ','WRITING INSTRUMENTS':'เครื่องเขียน',
+  'FURNITURE':'เฟอร์นิเจอร์','MARKETPLACE':'มาร์เก็ต','BUSINESS MACHINE':'เครื่องใช้สนง.',
+  'COMPUTER & COMPUTER DEVICE':'คอมพิวเตอร์','HOUSEHOLD SUPPLY & ELECTRIC':'ของใช้/ไฟฟ้า',
+  'HYGIENE&WELLNESS & FMCG&IMPULSE':'สุขอนามัย','FACTORY':'โรงงาน'};   // ชุดเดียวกับ CAT_TH ในใบโทร (ตัวนั้นอยู่ในฟังก์ชัน เรียกตรงไม่ได้)
+const cpCat = y => CP_CAT_TH[y] || y || 'อื่น ๆ';
+const cpFmtD = dn => { const d=csDnDate(dn); return d.getUTCDate()+' '+THAI_MO[d.getUTCMonth()]+' '+String(d.getUTCFullYear()+543).slice(2); };
+const cpB = n => '฿'+Math.round(n).toLocaleString();
+const cpSB = n => (n>0?'+':(n<0?'−':''))+'฿'+Math.abs(Math.round(n)).toLocaleString();
+const CP_MO = ['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+// กราฟเส้นสะสม ก.พ.–ธ.ค. (68 vs 69) · a69/a68 = ยอดรายเดือนดัชนี 1–12 · ม.ค. 69 ไม่อยู่ในเส้น (68 ไม่มี ม.ค.)
+function cumChartHTML(a69, a68, LM, LK){
+  const c68=[], c69=[]; let s68=0, s69=0;
+  for(let m=2;m<=12;m++){ s68+=a68[m]; c68.push(s68); if(m<=LM){ s69+=a69[m]; c69.push(s69); } }
+  const mx = Math.max(1, ...c68, ...c69), W=600, H=170, L=48, R=10, T=10, B=22;
+  const X = i => L + i*(W-L-R)/10, Y = v => T + (H-T-B)*(1-v/mx);
+  const path = a => a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  let g = '';
+  for(let i=0;i<=10;i++) g += `<text x="${X(i)}" y="${H-6}" font-size="10" text-anchor="middle" fill="#64748b">${CP_MO[i+2]}</text>`;
+  [0,.5,1].forEach(f=>{ g += `<line x1="${L}" x2="${W-R}" y1="${Y(mx*f)}" y2="${Y(mx*f)}" stroke="#e2e8f0"/><text x="${L-4}" y="${Y(mx*f)+3}" font-size="10" text-anchor="end" fill="#64748b">${Math.round(mx*f/1000).toLocaleString()}k</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:640px;height:auto;">${g}
+    <path d="${path(c68)}" fill="none" stroke="#94a3b8" stroke-width="2.5"/><path d="${path(c69)}" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+    ${c69.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.5" fill="#0f766e"/>`).join('')}</svg>
+    <div style="font-size:11px;color:#475569;"><span style="color:#0f766e;font-weight:700;">━ ปี 69</span> · <span style="color:#94a3b8;font-weight:700;">━ ปี 68</span> · เส้นเริ่มที่ ก.พ. ทั้งสองปี (ปี 68 ไม่มี ม.ค.) · <b>ม.ค. 69 = ${cpB(a69[1])}</b> ไม่รวมในเส้น · เดือนล่าสุดของปี 69 นับถึงวันที่ ${LK}</div>`;
+}
+
+async function cpEnsureGR(){
+  if(GR.state==='ok') return;
+  if(GR.state==='idle' || GR.state==='err') growthLoad();
+  for(let i=0;i<300 && GR.state!=='ok';i++){ if(GR.state==='err') throw new Error('โหลดข้อมูลรวมไม่ได้'); await new Promise(r=>setTimeout(r,500)); }
+  if(GR.state!=='ok') throw new Error('โหลดข้อมูลรวมนานเกินไป');
+}
+async function cpLoad(name){
+  if(CP_CACHE.has(name)) return CP_CACHE.get(name);
+  await cpEnsureGR();
+  const q = name.includes("'") ? (name.includes('"') ? "'"+name.replace(/'/g,"\\'")+"'" : '"'+name+'"') : "'"+name+"'";
+  const cols = 'O,M,K,G,Q,S,V,Y,AD,AE,AM,AN,H,I';
+  const qs = [name].concat(GR_VARS[name]||[]).map(nm=>{ const x=nm.replace(/\\/g,'\\\\'); return x.includes("'") ? (x.includes('"') ? "'"+x.replace(/'/g,"\\'")+"'" : '"'+x+'"') : "'"+x+"'"; });
+  const t = await gvizFetch(`select ${cols}, count(AN) where (${qs.map(z=>'G = '+z).join(' or ')}) and O >= 2025 group by ${cols}`);
+  const bad = new Set(BAD_DATE_FIX.bills), fx = BAD_DATE_FIX.date, now = new Date();
+  const cY=now.getFullYear(), cM=now.getMonth()+1, cD=now.getDate();
+  const LM = GR.last.m, LK = GR.last.k, TD = csDn(cY,cM,cD);
+  const m26=Array(13).fill(0), m25=Array(13).fill(0), cat = new Map(), prod = new Map();
+  let cur=0, prev=0, cum=0, prev68=0, last=0;
+  for (const r of (t.rows||[])) {
+    const c = r.c.map(x=>x ? x.v : null);
+    const n = c[14]||0; let yy=c[0], mm=c[1], kk=c[2];
+    if (bad.has(c[4])) { yy=fx.y; mm=fx.m; kk=fx.d; }
+    if (!(n>0) || yy==null||mm==null||kk==null||mm>12||kk>31) continue;
+    if (yy>cY || (yy===cY && (mm>cM || (mm===cM && kk>cD)))) continue;
+    const d = GR.day.get(yy+'_'+mm+'_'+kk), isDup = d && d.tot>=2 && d.dup/d.tot>=0.2;
+    const kept = isDup ? Math.ceil(n/2) : n, an = kept*(c[11]||0), qty = kept*(Number(c[8])||0), y = c[7]||'', v = c[6]||'(ไม่ระบุ)';
+    if (an===0) continue;
+    const dn = csDn(yy,mm,kk);
+    if (yy===2026) { m26[mm]+=an; cum+=an; if(mm>=2){ cur+=an;
+        const o=cat.get(y)||{cur:0,prev:0}; o.cur+=an; cat.set(y,o); } }
+    else if (yy===2025) { m25[mm]+=an; prev68+=an;
+      const same = mm>=2 && (mm<LM || (mm===LM && kk<=LK));
+      if (same) { prev+=an; const o=cat.get(y)||{cur:0,prev:0}; o.prev+=an; cat.set(y,o); } }
+    let p = prod.get(v); if(!p){ p={v, y, rows:[]}; prod.set(v,p); }
+    p.y = y; p.rows.push({dn, an, qty, y, yy});
+  }
+  last = 0; prod.forEach(p=>p.rows.forEach(r=>{ if(r.dn>last) last=r.dn; }));
+  const mo = m26.slice(1).filter(x=>Math.abs(x)>0.005).length;
+  const M = {name, m26, m25, cur, prev, cum, prev68, mo, last, TD, LM, LK, cat, prod};
+  cpRecommend(M);
+  CP_CACHE.set(name, M);
+  return M;
+}
+// ระบบแนะนำ ≤3 รายการ: ก. กระดาษ/หมึกถึงรอบ → ข. ซื้อ ≥2 ครั้งใน 24 เดือน เลย 1.5× รอบ → ค. หมวดปีก่อนซื้อ ปีนี้ 0
+function cpRecommend(M){
+  const T = M.TD, rec = [], used = new Set();
+  const stat = p => {
+    const byDay = new Map(); p.rows.forEach(r=>{ const o=byDay.get(r.dn)||{an:0,qty:0}; o.an+=r.an; o.qty+=r.qty; byDay.set(r.dn,o); });
+    const days = [...byDay.keys()].sort((a,b)=>a-b), gs=[]; for(let i=1;i<days.length;i++) gs.push(days[i]-days[i-1]);
+    const lastDn = days[days.length-1];
+    return {days, byDay, gs, lastDn, lastQty:byDay.get(lastDn).qty, dsl:T-lastDn};
+  };
+  const prods = [...M.prod.values()].map(p=>({p, st:stat(p)}));
+  // ก. (เหมือน loadDueProducts: ≥3 วันต่างกัน · รวม ≥฿500 · รอบ ≥21 วัน · พ้น 5 วันทำการ · ไม่เกิน 365 วัน)
+  prods.filter(x=>{ const c=csLineCat(x.p.y,x.p.v); return c==='กระดาษ'||c==='หมึก-IT'; }).map(x=>{
+    if(x.st.days.length<3) return null;
+    const tot = x.p.rows.filter(r=>r.an>0).reduce((a,r)=>a+r.an,0); if(tot<500) return null;
+    const gap = csMed(x.st.gs); if(gap<21) return null;
+    const ratio = x.st.dsl/gap;
+    if(csWorkdaysAfter(x.st.lastDn,T)<=5 || ratio<1 || x.st.dsl>365) return null;
+    return {...x, gap:Math.round(gap), tot, ratio};
+  }).filter(Boolean).sort((a,b)=>b.tot-a.tot).forEach(x=>{ if(rec.length<3){ used.add(x.p.v); rec.push({k:'ก', name:x.p.v, last:x.st.lastDn, qty:x.st.lastQty, gap:x.gap, dsl:x.st.dsl,
+    why:`ถึงรอบสั่งตามรอบของสินค้านี้ — ปกติซื้อทุก ~${x.gap} วัน เลยมา ${x.st.dsl} วัน`}); } });
+  // ข.
+  prods.filter(x=>!used.has(x.p.v)).map(x=>{
+    const d24 = x.st.days.filter(d=>d>=T-730); if(d24.length<2) return null;
+    const gs=[]; for(let i=1;i<d24.length;i++) gs.push(d24[i]-d24[i-1]);
+    const gap = csMed(gs); if(gap<7) return null;
+    if(!(x.st.dsl>1.5*gap) || x.st.dsl>730) return null;
+    const r12 = x.p.rows.filter(r=>r.dn>=T-365).reduce((a,r)=>a+r.an,0); if(r12<=0) return null;
+    return {...x, gap:Math.round(gap), r12};
+  }).filter(Boolean).sort((a,b)=>b.r12-a.r12).forEach(x=>{ if(rec.length<3){ used.add(x.p.v); rec.push({k:'ข', name:x.p.v, last:x.st.lastDn, qty:x.st.lastQty, gap:x.gap, dsl:x.st.dsl,
+    why:`ปกติซื้อทุก ~${x.gap} วัน เลยมา ${x.st.dsl} วัน (ซื้อ 12 เดือนล่าสุด ${cpB(x.r12)})`}); } });
+  // ค.
+  const lost = [...new Set(prods.map(x=>x.p.y))].map(y=>{
+    const rs = prods.filter(x=>x.p.y===y).flatMap(x=>x.p.rows.map(r=>({...r, v:x.p.v})));
+    const t25 = rs.filter(r=>r.yy===2025).reduce((a,r)=>a+r.an,0), t26 = rs.filter(r=>r.yy===2026).reduce((a,r)=>a+r.an,0);
+    return {y, t25, t26, rs};
+  }).filter(c=>c.t25>0 && Math.abs(c.t26)<0.005).sort((a,b)=>b.t25-a.t25);
+  lost.forEach(c=>{
+    if(rec.length>=3) return;
+    const by = new Map(); c.rs.filter(r=>r.yy===2025).forEach(r=>by.set(r.v,(by.get(r.v)||0)+r.an));
+    const top = [...by.entries()].sort((a,b)=>b[1]-a[1])[0]; if(!top || used.has(top[0])) return;
+    const x = prods.find(z=>z.p.v===top[0]); used.add(top[0]);
+    rec.push({k:'ค', name:top[0], last:x.st.lastDn, qty:x.st.lastQty, gap:null, dsl:x.st.dsl, catTh:cpCat(c.y), why:`ปีก่อนซื้อหมวด${cpCat(c.y)} ${cpB(c.t25)} ปีนี้ยังไม่ซื้อ`});
+  });
+  M.rec = rec;
+}
+function cpScript(M, oc){
+  const gov = csIsGov(M.name), L = ['สวัสดีค่ะ จาก Office Mate Plus สระบุรีค่ะ'];
+  if (oc && oc.v==='ยังไม่ต้องใช้') L.push('รอบที่แล้วบอกว่ายังไม่ต้องใช้ ขอถามว่าประมาณเมื่อไหร่จะเริ่มใช้ จะได้โทรกลับถูกจังหวะค่ะ');
+  const stock = M.rec.filter(r=>r.k==='ก'||r.k==='ข').slice(0,2), cat = M.rec.find(r=>r.k==='ค');
+  if (gov) L.push('ขอถามรอบงบประมาณของทางหน่วยงานหน่อยค่ะ รอบนี้มีแผนจัดซื้อวัสดุสำนักงานหรือหมึกไหมคะ ถ้ามีรายการ ส่งมาทำใบเสนอราคาได้เลยค่ะ');
+  else if (stock.length) {
+    stock.forEach(r=>L.push(`${r.name} ที่สั่งไปล่าสุดเมื่อ ${cpFmtD(r.last)} ตอนนี้ยังพอใช้ไหมคะ`));
+    L.push('ถ้าสั่งเผื่อไว้ใช้ 2–3 เดือน จะได้ไม่ต้องกังวลของหมดค่ะ');
+  }
+  if (cat) L.push(`ช่วงนี้${cat.catTh} ยังใช้อยู่ไหมคะ ทางร้านมีครบนะคะ`);
+  if (!gov && !stock.length && !cat) L.push('ช่วงนี้มีของใช้สำนักงานอะไรที่ใกล้หมดไหมคะ');
+  L.push('ถ้าสะดวก ส่งรายการทาง LINE ได้เลยค่ะ');
+  return L;
+}
+function cpCopy(btn){
+  const el = document.getElementById('cp-script'); if(!el) return;
+  const txt = [...el.querySelectorAll('div')].map(d=>d.textContent).join('\n');
+  const done = ()=>{ btn.textContent='✅ คัดลอกแล้ว'; setTimeout(()=>btn.textContent='📋 คัดลอกสคริปต์',1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done).catch(()=>{});
+  else { const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); done();}catch(_){} ta.remove(); }
+}
+function closeCustPop(){ const o=document.getElementById('cp-ov'); if(o) o.style.display='none'; document.body.style.overflow=''; }
+async function openCustPop(name, src){
+  const ov = document.getElementById('cp-ov'), pn = document.getElementById('cp-panel'); if(!ov||!name) return;
+  if(isControl(name)||isWaitQueue(name)||isHeld(name)) return;
+  ov.style.display='block'; document.body.style.overflow='hidden'; ov.scrollTop=0;
+  const top = `<div class="no-print" style="display:flex;gap:6px;justify-content:flex-end;"><button class="ts-btn" style="margin:0;" onclick="printSection('cp-panel')">🖨 พิมพ์</button><button class="ts-btn" style="margin:0;" onclick="closeCustPop()">✕ ปิด</button></div>`;
+  pn.innerHTML = top + `<div style="font-size:16px;font-weight:700;">${escHTML(name)}</div><div style="color:#64748b;padding:14px 0;">⏳ กำลังโหลดข้อมูลลูกค้า…</div>`;
+  let M;
+  try { M = await cpLoad(name); }
+  catch(e){ pn.innerHTML = top + `<div style="font-size:16px;font-weight:700;">${escHTML(name)}</div><div style="color:#dc2626;padding:10px 0;">❌ โหลดไม่ได้: ${escHTML(e.message||String(e))} <button class="ts-btn" onclick="openCustPop(this.dataset.n,this.dataset.s)" data-n="${escHTML(name)}" data-s="${escHTML(src||'')}">ลองใหม่</button></div>`; console.warn('openCustPop', e); return; }
+  // ผลโทรล่าสุด
+  const meta = CALL_META[name] || (CS && CS.log && CS.log[name]) || null;
+  let oc = null; try { oc = (CS && CS.shared) ? csSharedCtx(CS.shared).oc[name] : csLS.get('ofm_cs_outcome',{})[name]; } catch(_){}
+  const sheetIt = src==='sheet' ? (CS_ITEMS||[]).find(i=>i.name===name) : null;
+  const why = sheetIt ? `${sheetIt.follow?'นัดเช็กของ':CS_TIER_SHORT[sheetIt.tier]} — ${csReasonShort(sheetIt)}` : '';
+  const pct = M.prev>0.005 ? (M.cur-M.prev)/Math.abs(M.prev)*100 : null;
+  const pc = pct==null ? '#334155' : (pct>0?'#166534':(pct<0?'#991b1b':'#334155'));
+  const maxM = Math.max(1,...M.m26.slice(1),...M.m25.slice(1));
+  const bars = `<div style="display:flex;gap:3px;align-items:flex-end;height:90px;">` + [...Array(12)].map((_,i)=>{ const m=i+1;
+    const h = v => Math.max(0,Math.round(Math.max(v,0)/maxM*76));
+    return `<div style="flex:1;text-align:center;font-size:9px;color:#64748b;"><div style="display:flex;gap:1px;align-items:flex-end;justify-content:center;height:78px;"><div title="68 ${CP_MO[m]}: ${cpB(M.m25[m])}" style="width:42%;background:#99f6e4;height:${h(M.m25[m])}px;"></div><div title="69 ${CP_MO[m]}: ${cpB(M.m26[m])}" style="width:42%;background:#0f766e;height:${h(M.m26[m])}px;"></div></div>${CP_MO[m]}</div>`; }).join('') + `</div><div style="font-size:11px;color:#475569;"><span style="color:#0f766e;font-weight:700;">▇ ปี 69</span> · <span style="color:#5eead4;font-weight:700;">▇ ปี 68</span> (ปี 68 ไม่มีข้อมูล ม.ค.)</div>`;
+  const cats = [...M.cat.entries()].map(([y,o])=>({y, d:o.cur-o.prev, cur:o.cur, prev:o.prev})).filter(c=>Math.abs(c.cur)>0.005||Math.abs(c.prev)>0.005).sort((a,b)=>a.d-b.d).slice(0,8);
+  const maxC = Math.max(1,...cats.map(c=>Math.abs(c.d)));
+  const catHTML = cats.map(c=>`<div style="display:flex;align-items:center;gap:6px;margin:2px 0;"><div style="width:110px;font-size:12px;">${escHTML(cpCat(c.y))}</div><div style="flex:1;height:10px;background:#f1f5f9;position:relative;"><div style="position:absolute;top:0;height:10px;${c.d>=0?'left:50%':'right:50%'};width:${Math.round(Math.abs(c.d)/maxC*50)}%;background:${c.d>=0?'#16a34a':'#dc2626'};"></div></div><div style="width:92px;text-align:right;font-size:12px;font-weight:700;color:${c.d>=0?'#166534':'#991b1b'};">${cpSB(c.d)}</div></div>`).join('') || '<div style="color:#64748b;">— ไม่มีข้อมูล —</div>';
+  const recHTML = M.rec.map(r=>`<div class="cp-rec"><b>${r.k}. ${escHTML(r.name)}</b><div style="font-size:12px;color:#334155;">ซื้อล่าสุด ${cpFmtD(r.last)} (${Math.round(r.qty*100)/100} ชิ้น)${r.gap?' · รอบปกติ ~'+r.gap+' วัน':''}</div><div style="font-size:12px;color:#7c3aed;">${escHTML(r.why)}</div></div>`).join('') || '<div style="color:#64748b;">— ยังไม่มีสินค้าที่ระบบแนะนำ —</div>';
+  const SC = cpScript(M, oc);
+  const last = M.last ? `${cpFmtD(M.last)} (${M.TD-M.last} วันก่อน)` : '—';
+  const callTxt = meta && meta.t ? `${CALL_LBL[meta.status]||meta.status||'—'} · ${escHTML(meta.who||'')} · ${escHTML(String(meta.t).slice(0,16).replace('T',' '))}` : 'ยังไม่มีบันทึกการโทร';
+  pn.innerHTML = top + `
+    <div style="font-size:17px;font-weight:700;">${escHTML(name)} ${csIsGov(name)?'<span style="font-size:11px;background:#e0e7ff;color:#3730a3;border-radius:10px;padding:1px 8px;">🏛 ราชการ</span>':''}</div>
+    ${why?`<div style="font-size:12px;color:#334155;margin-top:2px;">${escHTML(why)}</div>`:''}
+    <div style="font-size:12px;color:#334155;margin:2px 0 8px;">ซื้อล่าสุด: <b>${last}</b></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <div class="cp-box"><span>ปี 69 · 1 ก.พ.–${M.LK} ${CP_MO[M.LM]}</span><b>${cpB(M.cur)}</b></div>
+      <div class="cp-box"><span>ปี 68 ช่วงเดียวกัน</span><b>${cpB(M.prev)}</b></div>
+      <div class="cp-box"><span>เปลี่ยนแปลง</span><b style="color:${pc};">${pct==null?'—':(pct>0?'+':'')+pct.toFixed(0)+'%'}</b></div>
+      <div class="cp-box"><span>เดือนที่ซื้อ ปี 69</span><b>${M.mo}/12</b></div></div>
+    <h4>📈 ยอดสะสม ปี 68 เทียบ ปี 69</h4>
+    ${cumChartHTML(M.m26, M.m25, M.LM, M.LK)}
+    <div style="font-size:12px;margin-top:4px;">สะสมถึงวันนี้: ปี 69 <b>${cpB(M.cur)}</b> · ปี 68 ช่วงเดียวกัน <b>${cpB(M.prev)}</b> (${pct==null?'—':(pct>=0?'🟢 +':'🔴 ')+pct.toFixed(0)+'%'}) · ทั้งปี 68 (ก.พ.–ธ.ค.) <b>${cpB(M.m25.slice(2).reduce((a,b)=>a+b,0))}</b></div>
+    <h4>📊 ยอดรายเดือน</h4>${bars}
+    <h4>🗂 หมวดที่เพิ่ม/ลด (ก.พ.–${M.LK} ${CP_MO[M.LM]} เทียบปีก่อน · แย่สุดก่อน)</h4>${catHTML}
+    <h4>💡 ระบบแนะนำ</h4>${recHTML}
+    <h4>🗣 สคริปต์การพูด <button class="ts-btn no-print" style="margin:0 0 0 6px;" onclick="cpCopy(this)">📋 คัดลอกสคริปต์</button></h4>
+    <div class="cp-script" id="cp-script">${SC.map(l=>`<div>${escHTML(l)}</div>`).join('')}</div>
+    <div style="font-size:12px;color:#475569;margin-top:10px;border-top:1px solid #e2e8f0;padding-top:6px;">📞 โทรล่าสุด: ${callTxt}${oc&&oc.v?' · ผล: <b>'+escHTML(oc.v)+'</b>':''}</div>`;
+}
+document.addEventListener('click', e=>{ const a = e.target.closest && e.target.closest('.cust-link'); if(a) openCustPop(a.dataset.n, a.dataset.src||''); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeCustPop(); });
+
 // ── INIT ─────────────────────────────────────────────────────────────────────
 renderB2B();
 renderNewCust();
@@ -2981,6 +3320,7 @@ loadData().finally(()=>{
   loadCallSheet().then(loadRetry);  // ← ใบโทรพร้อมพิมพ์ (ลูกค้าประจำที่เดือนนี้ยังไม่ซื้อ)
   loadBulkPaper();  // ← ลูกค้ากระดาษยกลัง ตามรอบ 90 วัน
   loadPaperSheet(); // ← ลูกค้ากระดาษรายใหญ่ที่เดือนนี้ยังไม่ซื้อ (พิมพ์ได้)
+  setTimeout(()=>{ try{ growthLoad(); }catch(_){} }, 3000);   // 📈 ลูกค้าโต/ตก — โหลดทีหลังตารางหลัก
   });
 });
 </script>
