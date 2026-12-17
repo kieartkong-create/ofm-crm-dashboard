@@ -2563,18 +2563,23 @@ function csBigDay(E, log, T, isNewDay){
     E.big.forEach((b,k)=>{
       if(names.has(b.name)) return;
       const sd = days[x.from + Math.floor(k/CS_BIG_PER_DAY)]; if(sd==null || sd<fromDn || sd>=T) return;
-      const m = (log||{})[b.name]; if(!(m && m.status==='call' && m.t && csLogOk(m.t))) return;
-      const td = csTsDn(m.t); if(td<sd || td>=T || T-td>14) return;
       const r = E.cands.get(b.name); if(r && r.lastAll>=sd) return;     // ซื้อแล้วหลังวันที่ขึ้นลิสต์
+      const m = (log||{})[b.name], ok = m && m.t && csLogOk(m.t), td = ok ? csTsDn(m.t) : null;
+      // ยังไม่ได้โทรเลย (ไม่มีบันทึกตั้งแต่วันที่ขึ้นลิสต์) → ยกไปด้วย (เจ้าของ 17 ธ.ค. 69)
+      if(!ok || td<sd){ if(T-sd<=14) ext.push({name:b.name, tier:8, big:x.r, bigMiss:sd, sd, k}); return; }
+      if(m.status!=='call' || td>=T || T-td>14) return;
       ext.push({name:b.name, tier:8, big:x.r, bigRetry:td, sd, k});
     });
   });
-  ext.sort((a,b)=>a.sd-b.sd || a.k-b.k).slice(0,CS_BIG_EXTRA).forEach(e=>{ items.push({name:e.name, tier:8, big:e.big, bigRetry:e.bigRetry}); names.add(e.name); });
+  // ในรอบ: เพิ่มได้ไม่เกิน CS_BIG_EXTRA · วันแรกหลังจบรอบ: ยกได้ไม่เกิน CS_BIG_PER_DAY+CS_BIG_EXTRA (8)
+  const capExt = rounds.some(x=>idx===x.from+3) ? CS_BIG_PER_DAY+CS_BIG_EXTRA : CS_BIG_EXTRA;
+  ext.sort((a,b)=>a.sd-b.sd || a.k-b.k).slice(0,capExt).forEach(e=>{ items.push({name:e.name, tier:8, big:e.big, bigRetry:e.bigRetry, bigMiss:e.bigMiss}); names.add(e.name); });
   return {items, names};
 }
 function csBigReason(item){
   let s = '⭐ รายใหญ่โทรประจำ (รอบ '+item.big+'/2 เดือนนี้)';
   if(item.bigRetry) s += ' · โทรซ้ำ: ไม่รับสายเมื่อ '+csFmt(item.bigRetry);
+  if(item.bigMiss) s += ' · ตกค้าง: ยังไม่ได้โทรจากวันที่ '+csFmt(item.bigMiss);
   const r = (typeof CS!=='undefined' && CS) ? CS.cands.get(item.name) : null;
   if(r) s += ' · ซื้อล่าสุด '+csFmt(r.lastAll)+' ('+r.dslAll+' วันที่แล้ว)'+(r.topCat?' · หมวดหลัก '+(CS_CATNAME[r.topCat]||r.topCat):'');
   return s;
@@ -2583,6 +2588,7 @@ function csBigReason(item){
 // ซื้อ ≥4 ใน 6 เดือนเต็มล่าสุดก่อนเดือนนี้ + เฉลี่ย ≥฿1,000/เดือน (AN รวม Return · รวมชื่อสะกดต่างด้วย GR_ALIAS) · ไม่นับ 18 รายใหญ่ · ตัด CS_BIG_OUT/RETRY_INTERNAL
 // วัน 1 ราย + กระแต 1 ราย ต่อวัน จ.–ศ. (แจงไม่ได้) เพิ่มจาก quota · รายละ 1 ครั้ง/เดือน · เจ้าของ = เรียงแฮชชื่อแล้วสลับวัน/กระแต (จำนวนเท่ากัน · รายเดิมมักได้คนเดิม) · เรียงยอดเฉลี่ยสูงก่อน · ล็อกทั้งเดือน
 // ไม่รับสาย → ขึ้นอีกครั้งเดียววันทำการถัดไป (ไม่เกิน +1/คน/วัน) แล้วปล่อย · ไม่ใช้กฎ blocked/ซื้อเดือนนี้/กลุ่มทดลอง/เก็บไว้ไม่โทร/สุ่ม 20%
+const CS_CARE_MAKEUP = {'2026-12-18':['2026-12-14']};
 const CS_CARE_FROM = '2026-12-14', CS_CARE_MINBUY = 4, CS_CARE_MINAVG = 1000, CS_CARE_TEAM = ['วัน','กระแต'];
 function csCareRank(cust, curY, curM, big){
   const bigSet = new Set((big||[]).map(b=>b.name)), mg = new Map();
@@ -2615,6 +2621,10 @@ function csCareDay(E, log, T, isNewDay){
     const list = E.care.filter(x=>x.owner===w);
     const add = (b,extra)=>{ res.items[w].push({name:b.name, tier:9, big:b.n, ...extra}); res.names.add(b.name); };
     if(list[idx]) add(list[idx]);
+    // วันจันทร์ไม่โทร (เจ้าของ 17 ธ.ค. 69) → ช่องของวันจันทร์ย้ายมาขึ้นวันอังคาร (อังคารได้ 2 ราย/คน)
+    if(idx>=1 && csDnDate(days[idx-1]).getUTCDay()===1 && T-days[idx-1]===1 && list[idx-1] && !res.names.has(list[idx-1].name)) add(list[idx-1]);
+    // ชดเชยครั้งเดียว: ช่องจันทร์ 14 ธ.ค. 69 หลุดก่อนแก้ → ขึ้น ศ. 18 ธ.ค. 69
+    (CS_CARE_MAKEUP[csYmd(T)]||[]).forEach(ymd=>{ const j = days.findIndex(dn=>csYmd(dn)===ymd); if(j>=0 && list[j] && !res.names.has(list[j].name)) add(list[j]); });
     if(idx>=1 && list[idx-1]){   // ไม่รับสายเมื่อวันทำการก่อนหน้า → ขึ้นอีกครั้งเดียว
       const b = list[idx-1], sd = days[idx-1], m = (log||{})[b.name];
       if(m && m.status==='call' && m.t && csLogOk(m.t)){
@@ -2730,8 +2740,8 @@ function csSharedCtx(SH){
   Object.keys(lt).forEach(n=>(lt[n]||[]).forEach(ts=>{ if(!(trH[n]||[]).some(h=>Math.abs(h-ts)<300000)) (tries[n]=tries[n]||[]).push(ts); }));   // กันนับซ้ำ: กดบนเครื่องนี้แล้วขึ้นชีทด้วย
   return {oc, tries, sheets:SH.sheets};
 }
-const csEncItem = it => ({n:it.name, t:it.tier, c:it.carry, f:it.from, r:it.retry, fo:it.follow, b:it.big, br:it.bigRetry});
-const csDecItem = it => ({name:it.n, tier:it.t, carry:it.c, from:it.f, retry:it.r, follow:it.fo, big:it.b, bigRetry:it.br});
+const csEncItem = it => ({n:it.name, t:it.tier, c:it.carry, f:it.from, r:it.retry, fo:it.follow, b:it.big, br:it.bigRetry, bm:it.bigMiss});
+const csDecItem = it => ({name:it.n, tier:it.t, carry:it.c, from:it.f, retry:it.r, follow:it.fo, big:it.b, bigRetry:it.br, bigMiss:it.bm});
 // ย้ายระบบ: ใบย้อนหลัง ≤14 วันที่อยู่แค่ในเครื่องนี้ ส่งขึ้นชีท (แถวแรกชนะ ชีทไม่เขียนทับ) ให้เครื่องอื่นเห็นรายค้างด้วย · ทำครั้งเดียวต่อคนต่อวัน
 function csMigrateLocal(who, T, SH){
   const mk = 'ofm_cs_migr|'+csYmd(T)+'|'+who; if(csLS.get(mk,null)) return; csLS.set(mk,1);
