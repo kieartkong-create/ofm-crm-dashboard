@@ -25,7 +25,6 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
 .tb:hover{color:#0f172a;background:#f8fafc;}
 .tba{color:#2563eb!important;border-bottom:3px solid #2563eb;}
 .tp{display:none;}
-#tp-overview{display:block;}
 #fb{display:none;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 24px;
     background:#fefce8;border-bottom:1px solid #fde047;}
 .pill{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:3px 10px;
@@ -146,18 +145,20 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
     <span style="font-size:16px;font-weight:800;letter-spacing:.5px;">📎 OFM Saraburi</span>
     <span style="font-size:11px;color:#94a3b8;font-weight:400;">Office Mate Plus · สาขาสระบุรี</span>
   </div>
-  <div id="hdr-stat" style="font-size:11px;color:#94a3b8;">ข้อมูล POS: ม.ค. 2568 – พ.ค. 2569 &nbsp;|&nbsp; 14,425 บิล &nbsp;|&nbsp; 900+ ลูกค้า</div>
+  <div id="hdr-stat" style="font-size:11px;color:#94a3b8;">กำลังโหลดข้อมูล POS…</div>
 </div>
 
 <!-- ── TABS ──────────────────────────────────────────────── -->
 <div style="background:#fff;border-bottom:1px solid #e2e8f0;padding:0 24px;
             display:flex;align-items:center;position:sticky;top:52px;z-index:99;
             box-shadow:0 1px 3px rgba(0,0,0,.05);">
-  <button class="tb tba" data-t="overview"  onclick="switchTab('overview')">📊 ภาพรวม</button>
+  <button class="tb" data-t="calls" onclick="switchTab('calls')">📞 ทีมโทร</button>
+  <button class="tb" data-t="overview"  onclick="switchTab('overview')">📊 ภาพรวม</button>
   <button class="tb"     data-t="rfm"       onclick="switchTab('rfm')">🎯 RFM Analysis</button>
   <button class="tb"     data-t="customers" onclick="switchTab('customers')">👥 รายชื่อลูกค้า</button>
   <button class="tb"     data-t="charts"    onclick="switchTab('charts')">📈 Charts</button>
   <button class="tb"     data-t="signal"    onclick="switchTab('signal')">📡 Signal Board</button>
+  <button class="tb"     data-t="archive"   onclick="switchTab('archive')" style="margin-left:auto;">🗄 เก็บถาวร</button>
 </div>
 
 <!-- ── FILTER BAR ─────────────────────────────────────────── -->
@@ -170,8 +171,11 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
 <!-- ══════════════════════════════════════════════════════════
      TAB 1: ภาพรวม
 ════════════════════════════════════════════════════════════ -->
-<div id="tp-overview" class="tp" style="padding:18px 24px;max-width:1600px;margin:0 auto;">
+<!-- ป๊อปอัปลูกค้า (openCustPop) อยู่นอกแท็บ ใช้ได้ทุกแท็บ -->
+  <!-- ── 👤 ป๊อปอัปลูกค้า (openCustPop) ── -->
+  <div id="cp-ov" onclick="if(event.target===this)closeCustPop()"><div id="cp-panel"></div></div>
 
+<div id="tp-calls" class="tp" style="padding:18px 24px;max-width:1600px;margin:0 auto;">
   <!-- ── ใบโทรวันนี้ (v1 · 13 พ.ย. 69) : เลือกคน → ใบ ≤8 ราย/วัน ────────────────── -->
   <h2 class="no-print">📞 ใบโทรวันนี้ — เลือกชื่อแล้วดูใบของคนนั้น
     <span style="font-size:11px;font-weight:400;color:#94a3b8;">คนละ 8 ราย/วัน รวมรายค้าง · อังคาร–ศุกร์ได้ใบใหม่ · จันทร์/เสาร์เห็นเฉพาะรายค้าง</span>
@@ -200,6 +204,17 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
       <th class="print-only" style="width:26%;">ผล</th></tr></thead><tbody id="ts-body"></tbody></table>
   </div>
 
+  <!-- ── 📞 รอโทรซ้ำวันนี้ แยกตามคนโทร ─────────────────────────────── -->
+  <h2 class="no-print">📞 รอโทรซ้ำวันนี้ — โทรแล้วไม่ได้คุย ผ่าน ≥2 วันทำการ
+    <span style="font-size:11px;font-weight:400;color:#94a3b8;">แยกตามคนโทร · เดือนนี้ยังไม่ซื้อ · ผลโทรล่าสุดจากบันทึกการโทร</span>
+  </h2>
+  <div class="pro-note no-print">
+    <div class="who-slot" style="margin-bottom:6px;"></div>
+    โทรซ้ำให้ครบภายใน 2 วันทำการ (ไม่นับวันอาทิตย์/วันหยุดร้าน) · รายที่เดือนนี้ซื้อแล้วจะหายเอง · เช็คในระบบก่อนโทรทุกครั้ง บิลเข้าช้า 2–3 วัน
+    <span id="retry-count" style="margin-left:8px;font-weight:700;">กำลังโหลด…</span>
+  </div>
+  <div id="retry-wrap" style="margin-bottom:24px;"></div>
+
   <!-- ── 🗓 ลูกค้าถึงรอบซื้อ (ทั้งหมด) + รอบรายสินค้า กระดาษ/หมึก (4 ธ.ค. 69) ────────────────── -->
   <div class="card" id="duelist" style="padding:14px;margin-bottom:24px;">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
@@ -217,35 +232,27 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
       <tbody id="due-body"><tr><td colspan="8" style="color:#64748b;padding:12px;">กำลังโหลด…</td></tr></tbody></table>
   </div>
 
-  <!-- ── 📈 ลูกค้าโต/ตก ปี 2569 (11 ธ.ค. 69) · โหลดทีหลังตารางหลัก ────────────────── -->
-  <div class="card" id="growthcard" style="padding:14px;margin-bottom:24px;">
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
-      <span style="font-size:16px;font-weight:700;color:#0f172a;">📈 ลูกค้าโต/ลด ปี 2569</span>
-      <span id="gr-sum" style="font-size:12px;font-weight:700;color:#0f766e;">กำลังโหลด…</span>
-      <span class="no-print" style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <select id="gr-filter" onchange="grSetFilter(this.value)" style="font-size:12px;padding:3px 6px;"><option value="">ทุกกลุ่ม</option></select>
-        <input id="gr-search" type="search" placeholder="ค้นชื่อลูกค้า" oninput="grSetSearch(this.value)" style="font-size:12px;padding:3px 6px;width:150px;">
-        <button class="ts-btn" style="margin:0;" onclick="printSection('growthcard')">🖨 พิมพ์หน้านี้</button>
-      </span>
-    </div>
-    <div id="gr-cum" style="margin-bottom:8px;"></div>
-    <div id="gr-groups" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:11px;"></div>
-    <div id="gr-note" style="font-size:11px;color:#475569;margin-bottom:8px;">โต/ลด = เทียบ <b>1 ก.พ. – วันล่าสุดในข้อมูล</b> ของปี 2569 กับช่วงเดียวกันของปี 2568 · ปี 2568 ไม่มีข้อมูล ม.ค. จึงเทียบตั้งแต่ ก.พ. ทั้งสองฝั่ง (ยอดสะสม 2569 รวม ม.ค. แล้ว) · ยอดขายสุทธิไม่รวม VAT รวมคืนสินค้า · ตัดแถววางซ้ำด้วยกฎเดียวกับ KPI · ไม่รวมบัญชีภายใน · กดหัวคอลัมน์เพื่อเรียง</div>
-    <table><thead><tr>
-      <th style="width:4%;">#</th><th style="width:28%;cursor:pointer;" onclick="grSort('name')">ลูกค้า</th>
-      <th style="width:13%;text-align:right;cursor:pointer;" onclick="grSort('cum')">สะสม 2569 (฿)</th>
-      <th style="width:12%;text-align:right;cursor:pointer;" onclick="grSort('cur')">ก.พ.–ล่าสุด 69 (฿)</th>
-      <th style="width:12%;text-align:right;cursor:pointer;" onclick="grSort('prev')">ช่วงเดียวกัน 68 (฿)</th>
-      <th style="width:11%;text-align:right;cursor:pointer;" onclick="grSort('chg')">เปลี่ยน (฿) <span id="gr-arrow"></span></th>
-      <th style="width:7%;text-align:right;cursor:pointer;" onclick="grSort('pct')">%</th>
-      <th style="width:7%;text-align:center;cursor:pointer;" onclick="grSort('mo')">เดือนที่ซื้อ</th>
-      <th style="width:8%;cursor:pointer;" onclick="grSort('st')">สถานะ</th></tr></thead>
-      <tbody id="gr-body"><tr><td colspan="9" style="color:#64748b;padding:12px;">กำลังโหลด…</td></tr></tbody></table>
+  <!-- ── ลูกค้ากระดาษยกลัง ตามรอบ 90 วัน ───────────────────────────── -->
+  <h2 class="no-print">📦 ลูกค้ากระดาษยกลัง — ตามรอบ 90 วัน
+    <span style="font-size:11px;font-weight:400;color:#94a3b8;">ลูกค้าที่เคยซื้อกระดาษถ่ายเอกสารวันเดียว ฿15,000 ขึ้นไป · อัปเดตสดจาก Google Sheets</span>
+  </h2>
+  <div class="pro-note no-print">
+    🔴 ถึงรอบแล้ว (ห่างจากล็อตล่าสุดเกินรอบปกติ หรือเกิน 90 วัน) &nbsp;|&nbsp; ⚫ ไม่สั่งยกลังเกิน 6 เดือน = ต้องไปเยี่ยม
+    &nbsp;|&nbsp; 🟢 ยังไม่ถึงรอบ &nbsp;|&nbsp; ลูกค้ากลุ่มนี้ซื้อเป็นรอบยาว ช่วงที่ไม่สั่งจะดูเหมือนลูกค้าเล็กในใบโทร
   </div>
+  <div class="card no-print" style="overflow-x:auto;padding:0;margin-bottom:24px;">
+    <table>
+      <thead><tr>
+        <th>ลูกค้า</th><th>สถานะ</th><th>ล็อตล่าสุด</th><th>ห่างมาแล้ว</th>
+        <th>รอบปกติ</th><th>จำนวนล็อต (2 ปี)</th><th>เดือนนี้ซื้อกระดาษ</th>
+      </tr></thead>
+      <tbody id="bulk-body"><tr><td colspan="7" style="padding:18px;color:#64748b;">กำลังโหลด…</td></tr></tbody>
+    </table>
+  </div>
+</div>
 
-  <!-- ── 👤 ป๊อปอัปลูกค้า (openCustPop) ── -->
-  <div id="cp-ov" onclick="if(event.target===this)closeCustPop()"><div id="cp-panel"></div></div>
-
+<!-- ═══ TAB: ภาพรวม (ของเจ้าของ) ═══ -->
+<div id="tp-overview" class="tp" style="padding:18px 24px;max-width:1600px;margin:0 auto;">
   <!-- Period Selector -->
   <div class="card" style="margin-bottom:18px;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
     <span style="font-size:13px;font-weight:700;color:#0f172a;">📅 เลือกช่วงเวลา:</span>
@@ -277,6 +284,32 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
   <div id="dup-warn" style="display:none;background:#fef9c3;color:#854d0e;border:1px solid #eab308;border-radius:8px;padding:8px 14px;margin:0 0 10px;font-size:13px;font-weight:700;"></div>
   <div class="cr" id="period-kpi"></div>
   <div id="dd-note" style="display:none;font-size:11px;color:#94a3b8;margin:-4px 0 8px;">ยังไม่ได้ตัดแถวซ้ำ (กราฟ/จำนวนบิลใช้ค่าเดิมจากชีท)</div>
+
+  <!-- ── 📈 ลูกค้าโต/ตก ปี 2569 (11 ธ.ค. 69) · โหลดทีหลังตารางหลัก ────────────────── -->
+  <div class="card" id="growthcard" style="padding:14px;margin-bottom:24px;">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+      <span style="font-size:16px;font-weight:700;color:#0f172a;">📈 ลูกค้าโต/ลด ปี 2569</span>
+      <span id="gr-sum" style="font-size:12px;font-weight:700;color:#0f766e;">กำลังโหลด…</span>
+      <span class="no-print" style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <select id="gr-filter" onchange="grSetFilter(this.value)" style="font-size:12px;padding:3px 6px;"><option value="">ทุกกลุ่ม</option></select>
+        <input id="gr-search" type="search" placeholder="ค้นชื่อลูกค้า" oninput="grSetSearch(this.value)" style="font-size:12px;padding:3px 6px;width:150px;">
+        <button class="ts-btn" style="margin:0;" onclick="printSection('growthcard')">🖨 พิมพ์หน้านี้</button>
+      </span>
+    </div>
+    <div id="gr-cum" style="margin-bottom:8px;"></div>
+    <div id="gr-groups" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:11px;"></div>
+    <div id="gr-note" style="font-size:11px;color:#475569;margin-bottom:8px;">โต/ลด = เทียบ <b>1 ก.พ. – วันล่าสุดในข้อมูล</b> ของปี 2569 กับช่วงเดียวกันของปี 2568 · ปี 2568 ไม่มีข้อมูล ม.ค. จึงเทียบตั้งแต่ ก.พ. ทั้งสองฝั่ง (ยอดสะสม 2569 รวม ม.ค. แล้ว) · ยอดขายสุทธิไม่รวม VAT รวมคืนสินค้า · ตัดแถววางซ้ำด้วยกฎเดียวกับ KPI · ไม่รวมบัญชีภายใน · กดหัวคอลัมน์เพื่อเรียง</div>
+    <table><thead><tr>
+      <th style="width:4%;">#</th><th style="width:28%;cursor:pointer;" onclick="grSort('name')">ลูกค้า</th>
+      <th style="width:13%;text-align:right;cursor:pointer;" onclick="grSort('cum')">สะสม 2569 (฿)</th>
+      <th style="width:12%;text-align:right;cursor:pointer;" onclick="grSort('cur')">ก.พ.–ล่าสุด 69 (฿)</th>
+      <th style="width:12%;text-align:right;cursor:pointer;" onclick="grSort('prev')">ช่วงเดียวกัน 68 (฿)</th>
+      <th style="width:11%;text-align:right;cursor:pointer;" onclick="grSort('chg')">เปลี่ยน (฿) <span id="gr-arrow"></span></th>
+      <th style="width:7%;text-align:right;cursor:pointer;" onclick="grSort('pct')">%</th>
+      <th style="width:7%;text-align:center;cursor:pointer;" onclick="grSort('mo')">เดือนที่ซื้อ</th>
+      <th style="width:8%;cursor:pointer;" onclick="grSort('st')">สถานะ</th></tr></thead>
+      <tbody id="gr-body"><tr><td colspan="9" style="color:#64748b;padding:12px;">กำลังโหลด…</td></tr></tbody></table>
+  </div>
 
   <!-- Segment Cards (clickable filter) -->
   <h2>🏷 Customer Segments <span style="font-size:11px;font-weight:400;color:#94a3b8;">คลิกเพื่อกรองตาราง</span></h2>
@@ -326,22 +359,16 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
   </div>
 
   <!-- Day of Week Section -->
-  <h2>📅 วันขายดี <span id="dow-hdr" style="font-size:11px;font-weight:400;color:#94a3b8;">ยอดรวมทั้งช่วง POS (ม.ค. 2568–พ.ค. 2569) · 14,425 บิล</span></h2>
+  <h2>📅 วันขายดี <span id="dow-hdr" style="font-size:11px;font-weight:400;color:#94a3b8;">ยอดรวมทั้งช่วง POS</span></h2>
   <div class="card" style="margin-bottom:22px;">
     <div id="dow-section"></div>
   </div>
+</div>
 
-  <!-- Daily Revenue Chart -->
-  <h2>📊 ยอดขายรายวัน — <span id="daily-month-label">เม.ย. 2569</span>
-    <span style="font-size:11px;font-weight:400;color:#94a3b8;">กดเดือนด้านบนเพื่อเปลี่ยน</span>
-  </h2>
-  <div class="card" style="margin-bottom:22px;padding:14px;">
-    <div style="position:relative;height:220px;"><canvas id="chart-daily"></canvas></div>
-    <div id="daily-no-data" style="display:none;text-align:center;padding:40px;color:#94a3b8;font-size:13px;">ไม่มีข้อมูลรายวันสำหรับเดือนนี้</div>
-  </div>
-
-
-  <details class="no-print" style="margin-bottom:18px;"><summary style="cursor:pointer;color:#64748b;font-size:13px;padding:6px 0;">📞 ใบโทรชุดเก่า (ไม่ต้องใช้) — ใบโทรลูกค้าประจำที่ยังไม่ซื้อ + รอโทรซ้ำ</summary>
+<!-- ═══ TAB: เก็บถาวร ═══ -->
+<div id="tp-archive" class="tp" style="padding:18px 24px;max-width:1600px;margin:0 auto;">
+  <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:8px 14px;margin-bottom:18px;font-size:13px;color:#92400e;">ข้อมูลเก่า/เลิกใช้ เก็บไว้ดูย้อนหลัง</div>
+  <details class="no-print" style="margin-bottom:18px;"><summary style="cursor:pointer;color:#64748b;font-size:13px;padding:6px 0;">📞 ใบโทรชุดเก่า (ไม่ต้องใช้) — ใบโทรลูกค้าประจำที่ยังไม่ซื้อ</summary>
   <!-- ── ใบโทรพร้อมพิมพ์ ─────────────────────────────────────────── -->
   <h2 class="no-print">📞 ใบโทรวันนี้ — ลูกค้าประจำที่เดือนนี้ยังไม่ซื้อ
     <span style="font-size:11px;font-weight:400;color:#94a3b8;">คัดจากประวัติ 5 เดือนเต็ม · อัปเดตสดจาก Google Sheets</span>
@@ -381,37 +408,7 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
     </div>
   </div>
 
-
-  <!-- ── 📞 รอโทรซ้ำวันนี้ แยกตามคนโทร ─────────────────────────────── -->
-  <h2 class="no-print">📞 รอโทรซ้ำวันนี้ — โทรแล้วไม่ได้คุย ผ่าน ≥2 วันทำการ
-    <span style="font-size:11px;font-weight:400;color:#94a3b8;">แยกตามคนโทร · เดือนนี้ยังไม่ซื้อ · ผลโทรล่าสุดจากบันทึกการโทร</span>
-  </h2>
-  <div class="pro-note no-print">
-    <div class="who-slot" style="margin-bottom:6px;"></div>
-    โทรซ้ำให้ครบภายใน 2 วันทำการ (ไม่นับวันอาทิตย์/วันหยุดร้าน) · รายที่เดือนนี้ซื้อแล้วจะหายเอง · เช็คในระบบก่อนโทรทุกครั้ง บิลเข้าช้า 2–3 วัน
-    <span id="retry-count" style="margin-left:8px;font-weight:700;">กำลังโหลด…</span>
-  </div>
-  <div id="retry-wrap" style="margin-bottom:24px;"></div>
   </details>
-
-  <!-- ── ลูกค้ากระดาษยกลัง ตามรอบ 90 วัน ───────────────────────────── -->
-  <h2 class="no-print">📦 ลูกค้ากระดาษยกลัง — ตามรอบ 90 วัน
-    <span style="font-size:11px;font-weight:400;color:#94a3b8;">ลูกค้าที่เคยซื้อกระดาษถ่ายเอกสารวันเดียว ฿15,000 ขึ้นไป · อัปเดตสดจาก Google Sheets</span>
-  </h2>
-  <div class="pro-note no-print">
-    🔴 ถึงรอบแล้ว (ห่างจากล็อตล่าสุดเกินรอบปกติ หรือเกิน 90 วัน) &nbsp;|&nbsp; ⚫ ไม่สั่งยกลังเกิน 6 เดือน = ต้องไปเยี่ยม
-    &nbsp;|&nbsp; 🟢 ยังไม่ถึงรอบ &nbsp;|&nbsp; ลูกค้ากลุ่มนี้ซื้อเป็นรอบยาว ช่วงที่ไม่สั่งจะดูเหมือนลูกค้าเล็กในใบโทร
-  </div>
-  <div class="card no-print" style="overflow-x:auto;padding:0;margin-bottom:24px;">
-    <table>
-      <thead><tr>
-        <th>ลูกค้า</th><th>สถานะ</th><th>ล็อตล่าสุด</th><th>ห่างมาแล้ว</th>
-        <th>รอบปกติ</th><th>จำนวนล็อต (2 ปี)</th><th>เดือนนี้ซื้อกระดาษ</th>
-      </tr></thead>
-      <tbody id="bulk-body"><tr><td colspan="7" style="padding:18px;color:#64748b;">กำลังโหลด…</td></tr></tbody>
-    </table>
-  </div>
-
 
   <details class="no-print" style="margin-bottom:18px;"><summary style="cursor:pointer;color:#64748b;font-size:13px;padding:6px 0;">📄 ใบโทรชุดเก่า (ไม่ต้องใช้) — ใบโทรกระดาษรายใหญ่</summary>
   <!-- ── ลูกค้ากระดาษรายใหญ่ ที่เดือนนี้ยังไม่ซื้อกระดาษ ─────────────── -->
@@ -455,6 +452,16 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
   </div>
   </details>
 
+  <!-- Daily Revenue Chart -->
+  <h2>📊 ยอดขายรายวัน — <span id="daily-month-label">เม.ย. 2569</span>
+    <span style="font-size:11px;font-weight:400;color:#94a3b8;">กดเดือนด้านบนเพื่อเปลี่ยน</span>
+  </h2>
+  <div class="card" style="margin-bottom:22px;padding:14px;">
+    <div style="position:relative;height:220px;"><canvas id="chart-daily"></canvas></div>
+    <div id="daily-no-data" style="display:none;text-align:center;padding:40px;color:#94a3b8;font-size:13px;">ไม่มีข้อมูลรายวันสำหรับเดือนนี้</div>
+  </div>
+
+
   <!-- B2B Tracked Monthly Table -->
   <h2>📋 B2B Tracked Customers — ยอดรายเดือน <span style="font-size:11px;font-weight:400;color:#94a3b8;">14 บริษัทหลัก · ยอดสุทธิหักคืนของแล้ว · ก.ย. ครบทั้งเดือน</span></h2>
   <div class="pro-note">📅 ก.พ. – ก.ย. 2569 · ยอดสุทธิ &nbsp;|&nbsp; ✅ Active &nbsp; ⚠️ Pending &nbsp; 🔴 Inactive / ติดต่อไม่ได้ &nbsp;|&nbsp; คลิกแถวเพื่อดูรายละเอียด</div>
@@ -497,6 +504,7 @@ select,input{padding:7px 10px;border:1px solid #e2e8f0;border-radius:6px;font-fa
     </div>
   </div>
 </div>
+
 
 <!-- ══════════════════════════════════════════════════════════
      TAB 2: RFM Analysis
@@ -1167,12 +1175,16 @@ function switchTab(t){
   document.querySelectorAll('.tb').forEach(b=>{b.classList.remove('tba');});
   document.getElementById('tp-'+t).style.display='block';
   document.querySelector(`[data-t="${t}"]`).classList.add('tba');
+  try{localStorage.setItem('ofm_tab',t);}catch(_){}
   if(t==='charts') initCharts();
+  if(t==='archive' && typeof dailyChart!=='undefined' && dailyChart) dailyChart.resize();
   if(t==='signal'){
     const f=document.getElementById('signal-frame');
     if(!f.src) f.src='signal_board.html';
   }
 }
+// เปิดหน้า: ค่าเริ่มต้น = ทีมโทร · จำแท็บล่าสุด (ยกเว้น charts/signal ที่หนัก ให้กลับทีมโทร)
+(function(){ let t='calls'; try{ const v=localStorage.getItem('ofm_tab'); if(v && document.getElementById('tp-'+v) && v!=='charts' && v!=='signal') t=v; }catch(_){} switchTab(t); })();
 
 // ── RENDER B2B TABLE ─────────────────────────────────────────────────────────
 function renderB2B(){
@@ -1555,7 +1567,7 @@ async function ddAllLoad() {
     // วาดใหม่
     const first = MONTHLY_POS[0], last2 = MONTHLY_POS[MONTHLY_POS.length-1];
     const hdr = document.getElementById('hdr-stat');
-    if (hdr && first && last2) hdr.innerHTML = `ข้อมูล POS: ${first.th} – ${last2.th} &nbsp;|&nbsp; ${MONTHLY_POS.reduce((s,d)=>s+d.inv,0).toLocaleString()} บิล &nbsp;|&nbsp; 900+ ลูกค้า`;
+    if (hdr && first && last2) hdr.innerHTML = `ข้อมูล POS: ${first.th} – ${last2.th} &nbsp;|&nbsp; ${MONTHLY_POS.reduce((s,d)=>s+d.inv,0).toLocaleString()} บิล`;
     const dowHdr = document.getElementById('dow-hdr');
     if (dowHdr && first && last2) dowHdr.textContent = `ยอดรวมทั้งช่วง POS (${first.th} – ${last2.th}) · ${MONTHLY_POS.reduce((s,d)=>s+d.inv,0).toLocaleString()} บิล`;
     renderPeriodKPIs(); renderDailyChart();
@@ -1650,7 +1662,7 @@ async function loadData() {
     if (first && last2) {
       const hdr = document.getElementById('hdr-stat');  // Bug fix: ใช้ ID แทน querySelector style
       if (hdr) hdr.innerHTML =
-        `ข้อมูล POS: ${first.th} – ${last2.th} &nbsp;|&nbsp; ${MONTHLY_POS.reduce((s,d)=>s+d.inv,0).toLocaleString()} บิล &nbsp;|&nbsp; 900+ ลูกค้า`;
+        `ข้อมูล POS: ${first.th} – ${last2.th} &nbsp;|&nbsp; ${MONTHLY_POS.reduce((s,d)=>s+d.inv,0).toLocaleString()} บิล`;
     }
 
     renderPeriodKPIs();
