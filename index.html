@@ -2607,6 +2607,9 @@ function csBigReason(item){
 // ไม่รับสาย → ขึ้นอีกครั้งเดียววันทำการถัดไป (ไม่เกิน +1/คน/วัน) แล้วปล่อย · ไม่ใช้กฎ blocked/ซื้อเดือนนี้/กลุ่มทดลอง/เก็บไว้ไม่โทร/สุ่ม 20%
 const CS_CARE_MAKEUP = {'2026-12-18':['2026-12-14']};
 const CS_CARE_FROM = '2026-12-14', CS_CARE_MINBUY = 4, CS_CARE_MINAVG = 1000, CS_CARE_TEAM = ['วัน','กระแต'];
+// เร่งก่อนหยุดปีใหม่ (เจ้าของ 18 ธ.ค. 69: ร้านหยุด 31 ธ.ค.–3 ม.ค. สั่งก่อน 29 ธ.ค.) · ตั้งแต่ 22 ธ.ค. คิวลูกค้าประจำเปลี่ยนเป็น:
+// ข้ามรายที่ซื้อแล้วตั้งแต่ 1 ธ.ค. / คุยแล้วหรือไม่สนใจตั้งแต่ 15 ธ.ค. / อยู่ในลิสต์ 🎯 · ที่เหลือเกลี่ยให้ครบภายใน 29 ธ.ค. (ไม่เกิน 4 ราย/คน/วัน) · 30 ธ.ค. ไม่แจกรายใหม่
+const CS_CARE_V2_FROM = '2026-12-22', CS_CARE_V2_TO = '2026-12-29', CS_CARE_V2_CAP = 4, CS_CARE_V2_BOUGHT = '2026-12-01', CS_CARE_V2_LOG = '2026-12-15';
 function csCareRank(cust, curY, curM, big){
   const bigSet = new Set((big||[]).map(b=>b.name)), mg = new Map();
   cust.forEach(c=>{
@@ -2633,6 +2636,25 @@ function csCareDays(T){
 function csCareDay(E, log, T, isNewDay){
   const res = {items:{'วัน':[],'กระแต':[]}, names:new Set()};
   if(!isNewDay || !E.care || !E.care.length) return res;
+  const ymdDn = y => { const [a,b,c]=y.split('-').map(Number); return csDn(a,b,c); };
+  if(T>=ymdDn(CS_CARE_V2_FROM)){
+    const vdays = csCareDays(T).filter(dn=>dn>=ymdDn(CS_CARE_V2_FROM) && dn<=ymdDn(CS_CARE_V2_TO) && csDnDate(dn).getUTCDay()!==1);
+    const vi = vdays.indexOf(T); if(vi<0) return res;
+    const remain = vdays.length - vi, boughtDn = ymdDn(CS_CARE_V2_BOUGHT), logDn = ymdDn(CS_CARE_V2_LOG);
+    const rushSet = new Set((typeof CS_RUSH!=='undefined' ? CS_RUSH : []).map(x=>x.n));
+    CS_CARE_TEAM.forEach(w=>{
+      const pend = E.care.filter(x=>{
+        if(x.owner!==w || rushSet.has(x.name) || csExcluded(x.name)) return false;
+        const r = E.cands.get(x.name); if(r && r.lastAll>=boughtDn) return false;                          // ซื้อแล้วเดือนนี้
+        const m = (log||{})[x.name]; if(m && (m.status==='ok'||m.status==='no') && m.t && csTsDn(m.t)>=logDn) return false;   // คุยแล้ว/ไม่สนใจ
+        return true;
+      });
+      const tried = x => { const m=(log||{})[x.name]; return !!(m && m.status==='call' && m.t && csTsDn(m.t)>=logDn); };   // ไม่รับสายแล้ว → ไปท้ายคิว ให้รายที่ยังไม่โทรขึ้นก่อน
+      pend.sort((a,b)=>(tried(a)-tried(b)));
+      pend.slice(0, Math.min(CS_CARE_V2_CAP, Math.ceil(pend.length/remain))).forEach(b=>{ res.items[w].push({name:b.name, tier:9, big:b.n}); res.names.add(b.name); });
+    });
+    return res;
+  }
   const days = csCareDays(T), idx = days.indexOf(T); if(idx<0) return res;
   CS_CARE_TEAM.forEach(w=>{
     const list = E.care.filter(x=>x.owner===w);
@@ -2696,7 +2718,7 @@ function csRushPicks(E, log, T, who, used, blockedFn){
   const [ly,lm,lk] = CS_RUSH_LOG_FROM.split('-').map(Number), logDn = csDn(ly,lm,lk);
   const bigSet = new Set((E.big||[]).map(b=>b.name));
   const careDays = csCareDays(T), lastRush = (()=>{ const [a,b,c]=CS_RUSH_DAYS[CS_RUSH_DAYS.length-1].split('-').map(Number); return csDn(a,b,c); })(), careSoon = new Set();   // ลูกค้าประจำที่ถึงคิวดูแลวันถัดไปในช่วงนี้ → ไม่แจกซ้ำ (วันเดียวกันกันด้วย used)
-  CS_CARE_TEAM.forEach(w=>(E.care||[]).filter(x=>x.owner===w).forEach((x,k)=>{ if(careDays[k]!=null && careDays[k]>T && careDays[k]<=lastRush) careSoon.add(x.name); }));
+  if(T < (()=>{ const [a,b,c]=CS_CARE_V2_FROM.split('-').map(Number); return csDn(a,b,c); })()) CS_CARE_TEAM.forEach(w=>(E.care||[]).filter(x=>x.owner===w).forEach((x,k)=>{ if(careDays[k]!=null && careDays[k]>T && careDays[k]<=lastRush) careSoon.add(x.name); }));   // ตั้งแต่ 22 ธ.ค. คิวประจำไม่แตะรายใน 🎯 แล้ว
   return csRushPool(E, who, T).filter(x=>{
     const n = x.n; if(used.has(n) || bigSet.has(n) || careSoon.has(n) || csExcluded(n) || blockedFn(n)) return false;
     const r = E.cands.get(n); if(r && r.lastAll>=boughtDn) return false;                       // ซื้อแล้วตั้งแต่ 1 ธ.ค.
