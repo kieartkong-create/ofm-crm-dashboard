@@ -2726,8 +2726,31 @@ function csRushPicks(E, log, T, who, used, blockedFn){
     return true;
   }).map(x=>({name:x.n, tier:10, rush:{c:x.c, l:x.l}}));
 }
+// ⏰ วันโทรสุดท้ายก่อนร้านหยุด (เจ้าของสั่ง 25 ธ.ค. 69): ก. ยังไม่ซื้อเดือนนี้ (🎯 · ลูกค้าประจำ · รายใหญ่ · ก้อนใหญ่ปลายปีก่อน) ก่อน · ข. ชวนเติมรายที่ซื้อแล้วต้นเดือน · แบ่ง 3 คนวนกัน คนละ ≤7
+const CS_PUSH_DAY = '2026-12-29', CS_PUSH_PER = 7, CS_PUSH_TALKED = '2026-12-22', CS_PUSH_REFILL_BEFORE = '2026-12-15';
+const CS_PUSH_SIX = ["บริษัท ธนสรร ไรซ์ จำกัด","บริษัท วิรัชทุ่งสงค้าข้าว จำกัด","บริษัท เดอะริทซ์ กรุ๊ป เซอร์วิส จำกัด","บริษัท ปตท. จำกัด (มหาชน)","บริษัท ล้อพูนผลไรซ์มิลล์ จำกัด","โรงเรียนเตรียมอุดมศึกษาพัฒนาการ สระบุรี"];
+function csPushPicks(E, log, T, who, used){
+  const dn = y => { const [a,b,c]=y.split('-').map(Number); return csDn(a,b,c); };
+  if(T!==dn(CS_PUSH_DAY) || !CS_TEAM.includes(who)) return [];
+  const dec1 = dn(CS_RUSH_BOUGHT_FROM), talkedDn = dn(CS_PUSH_TALKED), refillDn = dn(CS_PUSH_REFILL_BEFORE), noDn = dn(CS_RUSH_LOG_FROM);
+  const names = [...new Set([...CS_RUSH.map(x=>x.n), ...(E.care||[]).map(x=>x.name), ...(E.big||[]).map(x=>x.name), ...CS_PUSH_SIX])];
+  const ok = n => { if(csExcluded(n)) return false; const m=(log||{})[n];
+    if(m && m.t && m.status==='no' && csTsDn(m.t)>=noDn) return false;
+    if(m && m.t && m.status==='ok' && csTsDn(m.t)>=talkedDn) return false; return true; };
+  const A = [], B = [];
+  names.forEach(n=>{ if(!ok(n)) return; const r=E.cands.get(n), last=r?r.lastAll:null;
+    if(last==null || last<dec1) A.push({n, d:last}); else if(last<refillDn) B.push({n, d:last}); });
+  A.sort((a,b)=>a.n.localeCompare(b.n,'th')); B.sort((a,b)=>(a.d-b.d)||a.n.localeCompare(b.n,'th'));
+  const all = A.map(x=>({...x,p:'A'})).concat(B.map(x=>({...x,p:'B'})));
+  const pi = CS_TEAM.indexOf(who);
+  return all.filter((x,i)=>i%CS_TEAM.length===pi).filter(x=>!used.has(x.n)).slice(0, CS_PUSH_PER)
+    .map(x=>({name:x.n, tier:10, rush:{c:0, l:0, p:x.p, d:x.d}}));
+}
 function csRushReason(item){
-  const x = item.rush||{}; let s = '🎯 เร่งปลายปี';
+  const x = item.rush||{};
+  if(x.p==='A') return '⏰ วันโทรสุดท้ายก่อนร้านหยุด · เดือนนี้ยังไม่ซื้อ · ชวนสั่งก่อน 29 ธ.ค.';
+  if(x.p==='B') return '⏰ วันโทรสุดท้ายก่อนร้านหยุด · ซื้อแล้วต้นเดือน'+(x.d!=null?' ('+csDnDate(x.d).getUTCDate()+' ธ.ค.)':'')+' · ชวนเติมก่อนหยุด 31 ธ.ค.–3 ม.ค.';
+  let s = '🎯 เร่งปลายปี';
   if(x.l>0) s += ' · ปลาย ธ.ค. ปีก่อนซื้อ ฿'+Math.round(x.l).toLocaleString();
   if(x.c>0) s += ' · ลูกค้าประจำ เฉลี่ย ฿'+Math.round(x.c).toLocaleString()+'/เดือน · ธ.ค. ยังไม่ซื้อ';
   return s;
@@ -2779,6 +2802,7 @@ function csCompose(E, who, log, isNewDay, ctx){
   const nBase = items.length;
   if(isNewDay){
     rushItems = csRushPicks(E, log, T, who, new Set([...used, ...carryNames, ...otherCarry]), blocked).slice(0, Math.max(0, CS_QUOTA-nBase));
+    rushItems = rushItems.concat(csPushPicks(E, log, T, who, new Set([...used, ...carryNames, ...otherCarry, ...rushItems.map(r=>r.name)])).slice(0, Math.max(0, CS_QUOTA-nBase-rushItems.length)));   // ⏰ 29 ธ.ค.
     rushN = rushItems.length; rushItems.forEach(r=>used.add(r.name));
   }
   const QL = CS_QUOTA - rushN;   // ช่องที่เหลือให้ปักหมุด/รายใหม่ (🎯 เบียดรายท้ายสุดออก)
